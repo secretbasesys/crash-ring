@@ -29,6 +29,9 @@
   G.qa = { offscreenTele: 0, offscreenAttacks: 0, punchShake: 0, attacks: 0, hits: 0, punches: 0, heavies: 0, dodges: 0, kills: 0 };
   G.debug = {};
   G.lastBoss = null;
+  G.JUST_WINDOW = 0.22;
+  G.bottomPad = 150;   // world units of UI clearance under the fighter
+  G.ctrlTopPx = 0;     // px from the top where the thumb buttons begin
 
   /* ---------------- meta save ---------------- */
   const META_KEY = 'crash_ring_meta_v1';
@@ -90,6 +93,19 @@
   G.clearRun = function () { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
 
   /* ---------------- layout ---------------- */
+  G.measureUI = function () {
+    const H = G.view.h || (window.innerHeight || 640);
+    let top = H - 96;
+    const c = document.getElementById('controls');
+    if (c && c.getBoundingClientRect) {
+      const r = c.getBoundingClientRect();
+      if (r.height > 4 && r.top > 0) top = Math.min(H - 40, r.top - 6);
+    }
+    G.ctrlTopPx = top;
+    const padPx = Math.max(56, Math.min(190, H - top + 8));
+    G.bottomPad = padPx / (G.view.scale || 1);
+  };
+
   G.layout = function (w, h) {
     G.view.w = w; G.view.h = h;
     const scale = clamp(Math.min(w / 640, h / 470), 0.46, 1.22);
@@ -102,12 +118,13 @@
       G.player.x = clamp(G.player.x, 62, G.W - 62);
       G.player.y = clamp(G.player.y, 62, G.H - 62);
     }
+    G.measureUI();
     G.clampCam();
   };
 
   G.clampCam = function () {
     const hw = G.view.wu / 2, hh = G.view.hu / 2;
-    const sx = Math.min(hw * 0.22, 90), sy = Math.min(hh * 0.22, 110);
+    const sx = Math.min(hw * 0.22, 90), sy = Math.min(hh * 0.26, 172);
     G.cam.x = clamp(G.cam.x, hw - sx, G.W - hw + sx);
     G.cam.y = clamp(G.cam.y, hh - sy, G.H - hh + sy);
   };
@@ -142,7 +159,7 @@
       kind: 'player', char: c, x: sp.x, y: sp.y, vx: 0, vy: 0, r: 22,
       hp: 1, maxHp: 100, facing: -Math.PI / 2, st: 'idle',
       atk: null, combo: 0, comboT: 0, holdT: 0, charging: false, charge: 0,
-      dashT: 0, dashCd: 0, dashDX: 0, dashDY: 0, iframe: 0, justT: 0, justCount: 0,
+      dashT: 0, dashCd: 0, dashDX: 0, dashDY: 0, iframe: 0, justT: 0, justCount: 0, charging: false, charge: 0,
       flash: 0, hurtT: 0, critNext: 0, aura: 0, auraT: 0, trail: [], comboCount: 0, comboTimer: 0,
       stats: {}, castFlash: 0
     };
@@ -320,6 +337,8 @@
     const d = D.ENEMIES[type];
     if (!d) return null;
     let hp = d.hp * (1 + (G.run.endless ? G.run.waveIdx * 0.08 : 0));
+    const ar = G.run.endless ? null : G.arena();
+    if (ar && ar.hpMul) hp *= ar.hpMul;
     if (G.run.daily && G.run.daily.mods.includes('gold')) hp *= 1.25;
     if (G.run.daily && G.run.daily.mods.includes('rush')) hp *= 0.9;
     const e = {
@@ -359,8 +378,8 @@
   };
 
   /* ---------------- fx ---------------- */
-  G.popup = function (x, y, text, col, size, life) {
-    G.pops.push({ x, y, text, col: col || '#FFF6E2', size: size || 16, life: life || 0.7, t: 0, vy: -58, rot: rnd(-0.22, 0.22), stroke: '#141418' });
+  G.popup = function (x, y, text, col, size, life, comic) {
+    G.pops.push({ x, y, text, col: col || '#FFF6E2', size: size || 16, life: life || 0.7, t: 0, vy: -58, rot: rnd(-0.16, 0.16), stroke: '#141418', comic: !!comic });
   };
   G.ring = function (x, y, r, col, life, w) {
     G.fx.push({ k: 'ring', x, y, r0: r * 0.4, r1: r * 3.4, col, life: life || 0.3, t: 0, w: w || 4 });
@@ -494,6 +513,12 @@
 
   G.thirdHitFx = function (a) {
     const p = G.player, sk = G.skillCounts();
+    // the third punch shouts in the comic voice
+    if (Math.random() < 0.55) {
+      const wx = p.x + Math.cos(p.facing) * (a.reach * 0.95);
+      const wy = p.y - 62 + Math.sin(p.facing) * (a.reach * 0.62);
+      G.popup(wx, wy - 20, pick(D.COMIC_WORDS), '#FFFFFF', 24, 0.5, true);
+    }
     if (sk.flame) {
       for (const e of G.ents) {
         if (e.dead || (e.kind !== 'enemy' && e.kind !== 'boss')) continue;
@@ -586,6 +611,7 @@
     const col = o.crit ? '#FFD23F' : '#FFF6E2';
     G.popup(e.x + rnd(-8, 8), e.y - e.def.h * 0.86, (o.crit ? '' : '') + Math.round(dmg) + (o.crit ? '!' : ''), col, o.crit ? 22 : 16, o.crit ? 0.85 : 0.6);
     if (o.crit) { G.rays(e.x, e.y - e.def.h * 0.4, '#FFD23F', 9, 40); CR.S.play('crit'); }
+    if (o.crit && Math.random() < 0.42) G.popup(e.x + rnd(-10, 10), e.y - e.def.h * 1.14, pick(D.COMIC_WORDS), '#FFD23F', 22, 0.52, true);
     G.spark(e.x, e.y - e.def.h * 0.45, o.crit ? 9 : 5, o.crit ? '#FFD23F' : '#FFE9B8', o.crit ? 280 : 180);
     // lifesteal
     const sk = G.skillCounts();
@@ -610,7 +636,7 @@
     G.puff(e.x, e.y - 20, 8, '#F4E9D2');
     G.spark(e.x, e.y - 40, 8, '#FFFFFF', 220);
     if (e.kind === 'enemy') {
-      if (Math.random() < 0.22) G.popup(e.x, e.y - e.def.h * 1.1, pick(D.COMIC_WORDS), '#FFC93C', 18, 0.55);
+      if (Math.random() < 0.45) G.popup(e.x, e.y - e.def.h * 1.1, pick(D.COMIC_WORDS), '#FFC93C', 22, 0.55, true);
       G.ring(e.x, e.y, 16, '#FFE9B8', 0.22, 3);
       CR.S.play('hit');
       G.checkCodex('e_' + e.type);
@@ -642,6 +668,7 @@
     const p = G.player;
     G.qa.heavies++;
     if (!p || p.hp <= 0) return;
+    p.charging = false;
     const c = p.char;
     p.st = 'attack';
     p.atk = {
@@ -660,28 +687,40 @@
     }
     CR.S.play('heavy');
     G.fx.push({ k: 'swing', x: p.x, y: p.y, ang: p.facing, r: p.reach * 1.3, life: 0.18, t: 0, col: '#FFD23F', big: true });
+    const ch = charge || 0;
+    G.fx.push({ k: 'rays', x: p.x + Math.cos(p.facing) * 26, y: p.y - 54 + Math.sin(p.facing) * 18, col: '#FFF6E2', n: 10, len: 36 + ch * 34, life: 0.2, t: 0, rot: p.facing });
+    G.ring(p.x + Math.cos(p.facing) * 46, p.y + Math.sin(p.facing) * 24 - 18, 20 + ch * 18, '#FFD23F', 0.24, 5);
   };
 
   G.resolveHeavy = function () {
     const p = G.player, a = p.atk;
-    let hit = false;
+    let hit = false, broke = false;
     for (const e of G.ents) {
       if (e.dead || (e.kind !== 'enemy' && e.kind !== 'boss')) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y) - e.r;
       if (d > a.reach) continue;
       if (Math.abs(angDiff(Math.atan2(e.y - p.y, e.x - p.x), p.facing)) > a.arc / 2) continue;
+      if (e.guard) broke = true;
       G.hitEnemy(e, a.dmg, { crit: true, kb: 3.2, from: p, step: 3 });
       e.stun = Math.max(e.stun, 0.35);
       hit = true;
     }
     const bx = p.x + Math.cos(p.facing) * a.reach * 0.72, by = p.y + Math.sin(p.facing) * a.reach * 0.72;
     G.ring(bx, by, 46, '#FFD23F', 0.34, 6);
-    G.rays(bx, by, '#FFF6E2', 12, 60);
-    G.spark(bx, by, 14, '#FFD23F', 300);
+    G.ring(bx, by, 22, '#FFFFFF', 0.2, 9);
+    G.rays(bx, by, '#FFF6E2', 14, 66);
+    G.spark(bx, by, 16, '#FFD23F', 320);
     G.cam.shake = Math.max(G.cam.shake, 1.8);
     G.hitstop = Math.max(G.hitstop, 0.07);
     CR.S.play('boom');
-    if (hit) G.popup(bx, by - 30, 'BREAK!', '#FFD23F', 24, 0.7);
+    if (hit) {
+      G.popup(bx, by - 40, pick(['SMASH!', 'CRASH!', 'BOOM!']), '#FFD23F', 32, 0.62, true);
+      if (broke) {
+        G.popup(bx + 26, by - 108, 'GUARD BREAK!', '#FFFFFF', 17, 0.95);
+        G.spark(bx, by - 10, 10, '#B9C4D0', 260);
+        G.ring(bx, by, 34, '#B9C4D0', 0.4, 5);
+      }
+    }
   };
 
   G.dodge = function () {
@@ -697,14 +736,30 @@
     p.dashCd = p.dashCdMax;
     p.st = 'dash';
     p.atk = null;
-    // JUST DODGE: any on-screen telegraph about to land
+    // JUST DODGE: a telegraph (or bullet) that lands within the last 0.22s
     let just = false;
     for (const e of G.ents) {
-      if (e.dead) continue;
-      if (e.tel && e.tel.t > e.tel.dur * 0.42 && G.inView(e.x, e.y, 120)) just = true;
+      if (e.dead || !e.tel) continue;
+      const left = (e.tel.dur || 0) - (e.tel.t || 0);
+      if (left > 0 && left <= G.JUST_WINDOW && G.inView(e.x, e.y, 120)) { just = true; break; }
     }
-    for (const pr of G.projs) {
-      if (pr.hostile && Math.hypot(pr.x - p.x, pr.y - p.y) < 170 && G.inView(pr.x, pr.y, 60)) just = true;
+    if (!just) {
+      for (const pr of G.projs) {
+        if (!pr.hostile) continue;
+        if (pr.kind === 'bomb') {
+          const left = (pr.dur || 0) - (pr.t || 0);
+          if (left > 0 && left <= G.JUST_WINDOW && Math.hypot(p.x - pr.tx, p.y - pr.ty) < 90) { just = true; break; }
+          continue;
+        }
+        const vx = pr.vx || 0, vy = pr.vy || 0;
+        const sp = Math.hypot(vx, vy);
+        if (sp < 1) continue;
+        const dx = p.x - pr.x, dy = (p.y - 42) - pr.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 14) { just = true; break; }
+        if ((dx * vx + dy * vy) / (d * sp) < 0.55) continue; // flying away
+        if (d / sp <= G.JUST_WINDOW && G.inView(pr.x, pr.y, 60)) { just = true; break; }
+      }
     }
     CR.S.play('dodge');
     G.fx.push({ k: 'dash', x: p.x, y: p.y, ang: a, life: 0.22, t: 0 });
@@ -827,13 +882,20 @@
   G.updateCam = function (dt) {
     const p = G.player;
     if (!p) return;
-    let tx = p.x, ty = p.y - 30;
     const boss = G.ents.find((e) => e.kind === 'boss' && !e.dead);
+    // bias the frame downward a little so the fighter sits above the thumb buttons
+    let tx = p.x, ty = p.y - 30 + G.bottomPad * 0.34;
     if (boss) {
       // keep the boss and the fighter in the same frame
       tx = p.x * 0.66 + boss.x * 0.34;
-      ty = (p.y - 30) * 0.66 + (boss.y - 40) * 0.34;
+      ty = (p.y - 30) * 0.66 + (boss.y - 40) * 0.34 + G.bottomPad * 0.30;
     }
+    // never let the fighter (or the boss beside him) sink behind [회피] / [타격]
+    const scale = G.view.scale || 1;
+    const lowFeet = Math.max(p.y, boss ? boss.y : -1e9);
+    const maxSy = (G.ctrlTopPx || (G.view.h - 96)) - 18;
+    const feetSy = (lowFeet - ty) * scale + G.view.h / 2;
+    if (feetSy > maxSy) ty += (feetSy - maxSy) / scale;
     G.cam.x = lerp(G.cam.x, tx, Math.min(1, dt * 6));
     G.cam.y = lerp(G.cam.y, ty, Math.min(1, dt * 6));
     G.clampCam();
@@ -851,6 +913,7 @@
     if (p.flash > 0) p.flash -= dtRaw;
     if (p.hurtT > 0) p.hurtT -= dtRaw;
     if (p.justT > 0) { p.justT -= dtRaw; }
+    if (p.charging) p.charge = Math.min(1, (p.charge || 0) + dtRaw * 1.05);
     if (p.auraT > 0) p.auraT -= dt;
     if (p.castFlash > 0) p.castFlash -= dtRaw;
     if (p.comboTimer > 0) { p.comboTimer -= dt; if (p.comboTimer <= 0) p.comboCount = 0; }

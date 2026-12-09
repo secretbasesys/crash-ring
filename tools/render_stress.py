@@ -22,7 +22,7 @@ STATE_JS = """()=>{
   if(G.player && !(fin(G.player.x)&&fin(G.player.y)&&fin(G.player.hp))) bad.push('player');
   G.ents.forEach(e=>{ if(!(fin(e.x)&&fin(e.y)&&fin(e.hp))) bad.push('ent:'+e.type); });
   G.projs.forEach(q=>{ if(!(fin(q.x)&&fin(q.y))) bad.push('proj'); });
-  G.fx.forEach(f=>{ if(!fin(f.x)&&!fin(f.y)) bad.push('fx'); });
+  G.fx.forEach(f=>{ if(f.x!==undefined && !(fin(f.x)&&fin(f.y))) bad.push('fx:'+f.k); });
   return {
     bad, transform:[t.a,t.b,t.c,t.d,t.e,t.f], alpha:ctx.globalAlpha, comp:ctx.globalCompositeOperation,
     dash:ctx.getLineDash().length, ents:G.ents.length, fx:G.fx.length, err:window.__crashErr||null,

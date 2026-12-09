@@ -134,6 +134,7 @@
       holdTimer = setTimeout(() => {
         if (!punchHeld) return;
         charging = true;
+        if (G.player) { G.player.charging = true; G.player.charge = 0; }
         $('#chargeRing').classList.add('on');
         bp.classList.add('charging');
       }, 190);
@@ -149,6 +150,7 @@
         const held = (performance.now() - chargeStart) / 1000;
         const charge = Math.max(0.2, Math.min(1, (held - 0.19) / 0.75));
         charging = false;
+        if (G.player) G.player.charging = false;
         if (G.mode === 'battle' && !G.paused) G.startHeavy(charge);
       }
     };
@@ -317,24 +319,29 @@
       if (best) {
         const ang = Math.atan2(best.y - p.y, best.x - p.x);
         const ideal = p.reach * 0.75 + best.r;
-        if (bd > ideal) { mx = Math.cos(ang); my = Math.sin(ang); }
+        // in reach: square up to the target (so the punch arc faces him) and strike
+        if (bd < p.reach + 12) {
+          mx = Math.cos(ang) * 0.6; my = Math.sin(ang) * 0.6;
+          if (atkCd <= 0) { G.startPunch(); atkCd = 0.13; }
+        } else if (bd > ideal) { mx = Math.cos(ang); my = Math.sin(ang); }
         else if (bd < ideal * 0.55) { mx = -Math.cos(ang); my = -Math.sin(ang); }
-        // dodge away from a landing telegraph
-        let danger = false;
+        // dodge away from a landing telegraph — timed for the just window (~0.22s)
+        let danger = false, soonest = 9;
         for (const e of G.ents) {
           if (!e.tel || e.dead) continue;
-          const tt = e.tel, k = tt.t / tt.dur;
-          if (k > 0.55 && k < 1) {
-            if ((tt.kind === 'arc' || tt.kind === 'bossArc') && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 70) + 30) danger = true;
-            if (tt.kind === 'circle' && Math.hypot(tt.x - p.x, tt.y - p.y) < (tt.r || 60) + 20) danger = true;
-            if (tt.kind === 'lane' && Math.hypot(e.x - p.x, e.y - p.y) < 200) danger = true;
-            if (tt.kind === 'bossSlam' && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 180)) danger = true;
-            if (tt.kind === 'bossLane' && Math.hypot(e.x - p.x, e.y - p.y) < 320) danger = true;
-            if (tt.kind === 'sight' && Math.hypot(e.x - p.x, e.y - p.y) < 460) danger = true;
+          const tt = e.tel, k = tt.t / tt.dur, left = tt.dur - tt.t;
+          if (k > 0.5) {
+            let near = false;
+            if ((tt.kind === 'arc' || tt.kind === 'bossArc') && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 70) + 30) near = true;
+            if (tt.kind === 'circle' && Math.hypot(tt.x - p.x, tt.y - p.y) < (tt.r || 60) + 20) near = true;
+            if (tt.kind === 'lane' && Math.hypot(e.x - p.x, e.y - p.y) < 200) near = true;
+            if (tt.kind === 'bossSlam' && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 180)) near = true;
+            if (tt.kind === 'bossLane' && Math.hypot(e.x - p.x, e.y - p.y) < 320) near = true;
+            if (tt.kind === 'sight' && Math.hypot(e.x - p.x, e.y - p.y) < 460) near = true;
+            if (near) { danger = true; soonest = Math.min(soonest, left); }
           }
         }
-        if (danger && dodgeCd <= 0) { G.dodge(); dodgeCd = 0.55; }
-        if (bd < p.reach + 10) { if (atkCd <= 0) { G.startPunch(); atkCd = 0.13; } }
+        if (danger && dodgeCd <= 0 && soonest <= 0.225) { G.dodge(); dodgeCd = 0.55; }
         if (bd < p.reach * 1.4 && heavyCd <= 0) { G.startHeavy(0.8); heavyCd = 4.5; }
       }
       G.input = { x: mx, y: my, len: Math.hypot(mx, my) ? 1 : 0 };

@@ -6,6 +6,13 @@
   const D = CR.D;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const src = (k) => (window.CR_ASSETS && window.CR_ASSETS[k]) || '';
+  // dark ink on light skill colours, paper on dark ones
+  const inkOn = (hex) => {
+    const c = String(hex || '#FFC93C').replace('#', '');
+    if (c.length !== 6) return '#141418';
+    const r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 168 ? '#141418' : '#FFFFFF';
+  };
 
   UI.selChar = 'blaze';
   UI.codexTab = '파이터';
@@ -21,7 +28,15 @@
     $('#hud').classList.toggle('hidden', !battle);
     $('#controls').classList.toggle('hidden', !battle);
     if (name !== 'battle') $('#joy').classList.add('hidden');
-    $('#toasts').classList.toggle('toasts-top', !(name === 'battle' || name === 'cards'));
+    // toasts: thin strip under the HUD while fighting, foot of the sheet elsewhere, hidden while a modal is up
+    const strip = $('#toasts');
+    const held = (name === 'cards' || name === 'pause' || name === 'select' || name === 'map');
+    strip.classList.toggle('hud-strip', name === 'battle' || name === 'cards');
+    strip.classList.toggle('foot-strip', !(name === 'battle' || name === 'cards'));
+    strip.classList.toggle('toasts-held', held);
+    UI.syncToastFont();
+    if (!held) UI.pumpToasts();
+    if (CR.G && CR.G.measureUI && (name === 'battle' || name === 'cards')) { CR.G.measureUI(); CR.G.clampCam(); }
     if (name === 'title') UI.renderTitle();
     if (name === 'select') UI.renderSelect();
     if (name === 'map') UI.renderMap();
@@ -30,19 +45,53 @@
     if (name === 'pause') UI.renderPause();
   };
 
+  /* one line at a time — compact chip in battle, full toast on sheets */
+  UI.toastQueue = [];
+  UI.toastBusy = false;
+  UI.toastWait = 0;
+
+  UI.syncToastFont = function () {
+    const strip = $('#toasts');
+    if (!strip) return;
+    strip.querySelectorAll('.toast').forEach((el) => el.classList.toggle('compact', strip.classList.contains('hud-strip')));
+  };
+
   UI.toast = function (title, sub) {
-    if (CR.G && CR.G.mode === 'battle' && CR.G.banner) {
-      setTimeout(() => UI.toast(title, sub), 1500);
+    if (!title) return;
+    const q = UI.toastQueue;
+    if (q.length && q[q.length - 1].title === title && q[q.length - 1].sub === (sub || '')) return;
+    q.push({ title: String(title), sub: sub ? String(sub) : '' });
+    while (q.length > 4) q.shift();
+    UI.pumpToasts();
+  };
+
+  UI.pumpToasts = function () {
+    const strip = $('#toasts');
+    if (!strip || UI.toastBusy || !UI.toastQueue.length) return;
+    if (strip.classList.contains('toasts-held')) return;
+    const G = CR.G;
+    if (G && G.mode === 'battle' && G.banner) {
+      clearTimeout(UI.toastWait);
+      UI.toastWait = setTimeout(UI.pumpToasts, 350);
       return;
     }
-    const box = $('#toasts');
+    const item = UI.toastQueue.shift();
+    UI.toastBusy = true;
+    const compact = strip.classList.contains('hud-strip');
+    const sub = item.sub && (!compact || item.sub.length <= 18) ? item.sub : '';
     const el = document.createElement('div');
-    el.className = 'toast';
-    el.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? esc(sub) : '');
-    box.appendChild(el);
-    while (box.children.length > 2) box.removeChild(box.firstChild);
-    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; }, 2600);
-    setTimeout(() => { if (el.parentNode) el.remove(); }, 3100);
+    el.className = 'toast' + (compact ? ' compact' : '');
+    el.innerHTML = '<b>' + esc(item.title) + '</b>' + (sub ? (compact ? '<span>' + esc(sub) + '</span>' : esc(sub)) : '');
+    el.title = item.sub || '';
+    while (strip.firstChild) strip.removeChild(strip.firstChild);
+    strip.appendChild(el);
+    const life = compact ? 1900 : 2900;
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .35s'; }, life);
+    setTimeout(() => {
+      if (el.parentNode) el.remove();
+      UI.toastBusy = false;
+      UI.pumpToasts();
+    }, life + 420);
   };
 
   UI.flash = function () {
@@ -77,6 +126,8 @@
       $('.titleFoot').appendChild(d);
     }
     $('#titleProg').textContent = '아레나 ' + cleared + '/3';
+    const ver = $('#titleVer');
+    if (ver) ver.textContent = 'v' + D.VERSION;
   };
 
   /* ---------- character select ---------- */
@@ -194,7 +245,7 @@
     const run = CR.G.run;
     $('#cardList').innerHTML = picks.map((s) => {
       const have = run.skills.filter((x) => x === s.id).length;
-      return '<button class="card" data-act="card:' + s.id + '" style="--cc:' + s.col + '">' +
+      return '<button class="card" data-act="card:' + s.id + '" style="--cc:' + s.col + ';--ci:' + inkOn(s.col) + '">' +
         '<div class="ci"><img src="' + src(s.icon) + '" alt=""></div>' +
         '<div class="cm">' +
         '<div class="cn">' + esc(s.name) + '<i>' + (have ? have + ' → ' + (have + 1) : 'NEW') + '</i></div>' +

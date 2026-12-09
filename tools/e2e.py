@@ -30,6 +30,81 @@ def fps(pg, ms=1200):
     })""", ms)
 
 
+RECTS_JS = r"""
+() => {
+  const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect();
+    return {x:b.left,y:b.top,w:b.width,h:b.height,r:b.right,b:b.bottom}; };
+  const G = CR.G, sc = G.view.scale, W = G.view.w, H = G.view.h;
+  const scr = (x, y) => ({ x: (x - G.cam.x) * sc + W / 2, y: (y - G.cam.y) * sc + H / 2 });
+  const p = G.player;
+  let player = null;
+  if (p) { const fp = scr(p.x, p.y); const hpx = 112 * sc, wpx = 68 * sc;
+    player = { x: fp.x - wpx/2, y: fp.y - hpx, w: wpx, h: hpx, r: fp.x + wpx/2, b: fp.y }; }
+  const boss = G.ents.find(e => e.kind === 'boss' && !e.dead);
+  let bossR = null;
+  if (boss) { const bs = scr(boss.x, boss.y); const hpx = boss.def.h * sc, wpx = hpx * 0.62;
+    bossR = { x: bs.x - wpx/2, y: bs.y - hpx, w: wpx, h: hpx, r: bs.x + wpx/2, b: bs.y }; }
+  const toastEls = Array.from(document.querySelectorAll('#toasts .toast')).filter(e => {
+    const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.05; });
+  const by = (H < 520 ? H*0.34 : H*0.185);
+  return {
+    W, H, stripStyle: getComputedStyle(document.getElementById('toasts')).top,
+    toasts: toastEls.map(r), toastCount: toastEls.length, toastText: toastEls.map(e => e.textContent),
+    player, boss: bossR, hud: r(document.getElementById('hud')), bannerActive: !!G.banner,
+    bossbar: r(document.getElementById('bossBar')), controls: r(document.getElementById('controls')),
+    banner: { x: W/2 - 215, y: by - 38, w: 430, h: 76, r: W/2 + 215, b: by + 38 },
+    cards: Array.from(document.querySelectorAll('#cardList .card')).map(r),
+  };
+}
+"""
+INTER_JS = r"""
+(a, b) => { if (!a || !b) return 0;
+  const w = Math.min(a.r, b.r) - Math.max(a.x, b.x);
+  const h = Math.min(a.b, b.b) - Math.max(a.y, b.y);
+  return (w > 0 && h > 0) ? +(w * h).toFixed(1) : 0; }
+"""
+
+
+def toast_checks(pg, tag):
+    """v1.1.0: the toast strip must never cover the fighter, the wave banner, the skill cards or the thumb buttons."""
+    pg.evaluate("()=>CR_QA.start('blaze',0)")
+    pg.wait_for_timeout(500)
+    pg.evaluate("""()=>{ const G=CR.G, p=G.player; G.ents.length=0; G.run.spawnQueue=[];
+      const e=CR_QA.spawnAt('brute',90,90); e.hp=9999; e.maxHp=9999; CR_QA.freeze();
+      p.x=G.W/2; p.y=G.H*0.55; G.cam.x=p.x; G.cam.y=p.y; }""")
+    pg.wait_for_timeout(600)
+    pg.evaluate("()=>{ CR.G.banner={text:'WAVE 2',sub:'네온 뒷골목',t:1.6,col:'#FF2FA0'}; CR.UI.toast('업적 — 첫 링','첫 시합을 시작했다'); }")
+    pg.wait_for_timeout(600)
+    st = pg.evaluate(RECTS_JS)
+    check(f"[{tag}] toast held while wave banner shows", st["bannerActive"] and st["toastCount"] == 0,
+          f"banner={st['bannerActive']} toasts={st['toastCount']}")
+    pg.evaluate("()=>{ CR.G.banner=null; }")
+    pg.wait_for_timeout(900)
+    st = pg.evaluate(RECTS_JS)
+    check(f"[{tag}] toast chip under HUD", st["toastCount"] == 1 and st["toasts"][0]["y"] >= st["hud"]["b"] - 1,
+          f"{st['toastText']} y={st['toasts'][0]['y'] if st['toastCount'] else None}")
+    if st["toastCount"]:
+        t = st["toasts"][0]
+        check(f"[{tag}] toast x player overlap 0", pg.evaluate(INTER_JS, [t, st["player"]]) == 0)
+        check(f"[{tag}] toast x wave banner overlap 0", pg.evaluate(INTER_JS, [t, st["banner"]]) == 0)
+        check(f"[{tag}] toast above thumb buttons", t["b"] <= st["controls"]["y"] + 1, f"{t['b']:.0f} vs {st['controls']['y']:.0f}")
+        check(f"[{tag}] toast is one thin line", t["h"] <= 34, t["h"])
+    # cards open + fresh toasts -> nothing may sit on the cards
+    pg.evaluate("()=>{ const G=CR.G; G.ents.length=0; G.run.spawnQueue=[]; CR_QA.skipWave(); }")
+    pg.wait_for_timeout(1700)
+    pg.evaluate("()=>{ CR.UI.toast('업적 — 20연타','한 번에 20연타'); CR.UI.toast('도감 — 블레이즈','새로 발견'); }")
+    pg.wait_for_timeout(500)
+    st = pg.evaluate(RECTS_JS)
+    cards = pg.is_visible("#cardList .card")
+    check(f"[{tag}] no toast over skill cards", cards and st["toastCount"] == 0, f"cards={cards} toasts={st['toastCount']}")
+    body = pg.evaluate("()=>getComputedStyle(document.querySelector('#cardList .card .cl')).fontFamily")
+    name = pg.evaluate("()=>getComputedStyle(document.querySelector('#cardList .card .cn')).fontFamily")
+    check(f"[{tag}] card copy uses the gothic", "CrashSans" not in body, body[:30])
+    check(f"[{tag}] card title keeps the display face", "CrashSans" in name, name[:30])
+    pg.evaluate("()=>{ if(CR.G.mode==='cards') CR_QA.choose(CR_QA.cards()[0]); }")
+    pg.wait_for_timeout(500)
+
+
 def run(pg, W, H, tag):
     # ---------- title ----------
     pg.goto(URL)
@@ -208,6 +283,9 @@ def run(pg, W, H, tag):
     check(f"[{tag}] codex no h-overflow", ov["sw"] <= ov["iw"] + 1, ov)
     pg.click('#scrCodex .xbtn')
     pg.wait_for_timeout(200)
+
+    # ---------- v1.1.0 toast placement / font split ----------
+    toast_checks(pg, tag)
 
     # ---------- fps ----------
     pg.evaluate("()=>CR_QA.start('tank',2)")

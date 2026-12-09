@@ -2,7 +2,7 @@
 (function () {
   const D = {};
 
-  D.VERSION = '1.0.0';
+  D.VERSION = '1.1.0';
 
   D.CHARS = [
     {
@@ -55,9 +55,9 @@
     },
     {
       id: 'roof', name: '옥상 헬기장', en: 'ROOFTOP HELIPAD', bg: 'bg_roof', vista: 'vista_roof',
-      tint: '#3FA9FF', ink: '#0C1B2A', waves: 4, boss: 'rip',
+      tint: '#3FA9FF', ink: '#0C1B2A', waves: 4, boss: 'rip', hpMul: 1.22,
       sub: '바람 부는 옥상. 발밑이 떨어져도 링은 계속된다.',
-      enemyMix: [['thug', 3, 'runner', 1], ['shield', 2, 'drone', 1], ['brute', 1, 'thug', 2, 'drone', 1], ['runner', 3, 'bomber', 2]]
+      enemyMix: [['thug', 5, 'runner', 2], ['shield', 3, 'drone', 2, 'bomber', 1], ['brute', 1, 'thug', 3, 'drone', 2, 'runner', 1], ['runner', 3, 'bomber', 2, 'brute', 1, 'shield', 1]]
     },
     {
       id: 'ring', name: '챔피언 콜로세움', en: 'CHAMPION COLOSSEUM', bg: 'bg_ring', vista: 'vista_ring',

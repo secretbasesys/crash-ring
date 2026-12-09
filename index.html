@@ -38,7 +38,8 @@ body {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; font-weight: 400; color: var(--ink); cursor: pointer; border: 0; background: none; }
+/* body copy stays on a clean gothic so 10~12px Korean never smears */
+button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; font-weight: 700; color: var(--ink); cursor: pointer; border: 0; background: none; }
 .hidden { display: none !important; }
 #app {
   position: fixed; inset: 0; inset: 0 0 auto 0; height: 100vh; height: 100dvh;
@@ -169,9 +170,17 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   padding: calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
 }
 .logoWrap { margin-bottom: 4px; }
-.logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub {
-  font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
+/* display face (Black Han Sans): big titles, badges and comic shouting only */
+.logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub, .btn, .charPick, .acGo, .applyBadge span, .resultHead {
+  font-family: "CrashSans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
 }
+/* everything below is body copy — force the clean gothic even inside <button> cards */
+.card, .card .cn i, .card .cl, .card .cv, .cardFoot, .charBlurb, .statRow, .gymRow .gd, .gymRow .gn span,
+.codexCard b, .codexCard small, .achRow, .achRow span, .rRow, .pauseInfo, .sheetNote, .arenaCard .acSub,
+.arenaCard .acFoot, .toast, .toast b, .toast span, .tab, .gymBuy, .xbtn, .linkbtn, .iconbtn, .resultBtns .btn {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+.resultBtns .btn { font-family: "CrashSans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400; }
 .logoSnap {
   font-size: clamp(38px, 15vw, 74px); line-height: .86; color: var(--paper);
   text-shadow: 4px 4px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 8px 8px 0 rgba(230,57,70,.85);
@@ -192,6 +201,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 }
 .titleFoot span { background: rgba(20,20,24,.6); border: 2px solid rgba(255,248,231,.3); padding: 3px 7px; font-variant-numeric: tabular-nums; }
 .linkbtn { color: var(--yellow); font-size: 11px; border-bottom: 2px solid var(--yellow); padding: 2px 0; }
+.titleVer { background: none !important; border: 0 !important; padding: 0 !important; color: rgba(255,248,231,.5); font-size: 10px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 
 /* buttons */
 .btn {
@@ -218,7 +228,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   margin-left: auto; width: 38px; height: 38px; border: 3px solid var(--ink); background: var(--paper);
   box-shadow: 3px 3px 0 var(--ink); font-size: 16px; flex: 0 0 auto;
 }
-.sheetNote { margin: 0 0 10px; font-size: 12px; color: #4A4048; }
+.sheetNote { margin: 0 0 10px; font-size: 12.5px; color: #4A4048; }
 
 /* character select */
 .charList { display: flex; flex-direction: column; gap: 10px; }
@@ -238,8 +248,8 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .charName { font-size: 19px; line-height: 1.05; display: flex; align-items: baseline; gap: 6px; }
 .charName small { font-size: 10px; color: #7A6A72; letter-spacing: .06em; }
 .charTag { font-size: 11px; background: var(--ink); color: var(--paper); padding: 2px 6px; width: max-content; transform: skew(-6deg); }
-.charBlurb { font-size: 11px; color: #4A4048; line-height: 1.35; }
-.statRow { display: flex; gap: 6px; font-size: 10px; color: #33262C; margin-top: 2px; flex-wrap: wrap; }
+.charBlurb { font-size: 11.5px; color: #443841; line-height: 1.4; }
+.statRow { display: flex; gap: 6px; font-size: 10.5px; color: #33262C; margin-top: 2px; flex-wrap: wrap; }
 .statRow span { background: var(--paper2); border: 1.5px solid var(--ink); padding: 1px 5px; font-variant-numeric: tabular-nums; }
 .charPick {
   position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; padding: 6px 10px; border: 3px solid var(--ink);
@@ -263,7 +273,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .arenaCard.locked { filter: grayscale(.9) brightness(.8); }
 .arenaCard .acName { font-size: 20px; text-shadow: 3px 3px 0 #000; }
 .arenaCard .acEn { font-size: 9px; letter-spacing: .16em; color: var(--yellow); }
-.arenaCard .acSub { font-size: 11px; color: #F7F0E6; max-width: 70%; line-height: 1.3; text-shadow: 0 1px 3px #000; }
+.arenaCard .acSub { font-size: 11.5px; color: #F7F0E6; max-width: 78%; line-height: 1.35; text-shadow: 0 1px 3px #000; }
 .arenaCard .acFoot { margin-top: auto; display: flex; gap: 6px; font-size: 10px; flex-wrap: wrap; }
 .arenaCard .acFoot b { background: var(--yellow); color: var(--ink); padding: 1px 5px; }
 .arenaCard .acGo {
@@ -293,11 +303,11 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .card .ci img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .card .cm { flex: 1 1 auto; min-width: 0; }
 .card .cn { font-size: 18px; display: flex; align-items: center; gap: 5px; }
-.card .cn i { font-size: 9px; font-style: normal; background: var(--ink); color: var(--paper); padding: 1px 4px; }
-.card .cl { font-size: 11px; color: #3D3037; line-height: 1.3; margin-top: 2px; }
-.card .cv { font-size: 10px; margin-top: 3px; color: #fff; background: var(--cc, #FFC93C); display: inline-block; padding: 1px 6px; border: 1.5px solid var(--ink); font-variant-numeric: tabular-nums; }
+.card .cn i { font-size: 9.5px; font-style: normal; font-weight: 800; background: var(--ink); color: var(--paper); padding: 1px 4px; }
+.card .cl { font-size: 12px; color: #33262C; line-height: 1.35; margin-top: 2px; }
+.card .cv { font-size: 11px; margin-top: 3px; color: var(--ci, #fff); background: var(--cc, #FFC93C); display: inline-block; padding: 1px 6px; border: 1.5px solid var(--ink); font-variant-numeric: tabular-nums; }
 .card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-.cardFoot { text-align: center; font-size: 10px; color: #5A4C54; padding-top: 8px; }
+.cardFoot { text-align: center; font-size: 11px; color: #5A4C54; padding-top: 8px; }
 
 /* pause / result */
 .screen.sheet { display: flex; flex-direction: column; }
@@ -327,7 +337,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .gymRow .gm { flex: 1 1 auto; min-width: 0; }
 .gymRow .gn { font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
 .gymRow .gn span { font-size: 10px; color: #7A6A72; }
-.gymRow .gd { font-size: 10px; color: #4A4048; margin-top: 1px; }
+.gymRow .gd { font-size: 11px; color: #443841; margin-top: 1px; line-height: 1.3; }
 .gymRow .pips { display: flex; gap: 2px; margin-top: 4px; }
 .gymRow .pips i { width: 14px; height: 7px; border: 1.5px solid var(--ink); background: #E8DCC4; }
 .gymRow .pips i.on { background: var(--yellow); }
@@ -342,23 +352,33 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .codexCard { border: 3px solid var(--ink); background: #fff; padding: 5px; text-align: center; box-shadow: 3px 3px 0 var(--ink); }
 .codexCard img { width: 100%; height: 62px; object-fit: contain; display: block; }
 .codexCard.unk { filter: grayscale(1); opacity: .45; }
-.codexCard b { font-size: 11px; display: block; margin-top: 2px; line-height: 1.15; }
-.codexCard small { font-size: 9px; color: #6A5A62; display: block; }
+.codexCard b { font-size: 11.5px; display: block; margin-top: 2px; line-height: 1.2; }
+.codexCard small { font-size: 10px; color: #6A5A62; display: block; line-height: 1.25; }
 .achHead { margin: 14px 0 7px; font-size: 15px; }
 .achHead span { font-size: 11px; background: var(--ink); color: var(--yellow); padding: 1px 6px; margin-left: 5px; }
 .achList { display: flex; flex-direction: column; gap: 5px; padding-bottom: 10px; }
-.achRow { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; border: 2px solid var(--ink); background: #fff; padding: 5px 8px; }
+.achRow { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; border: 2px solid var(--ink); background: #fff; padding: 5px 8px; }
 .achRow.done { background: #FFF2C4; }
-.achRow span { color: #6A5A62; font-size: 10px; }
+.achRow span { color: #6A5A62; font-size: 10.5px; }
 
-/* toasts */
-#toasts { position: absolute; top: auto; bottom: calc(206px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 4px; pointer-events: none; width: min(72vw, 300px); align-items: center; }
+/* toasts — one compact chip at a time, pinned under the HUD / boss bar during a fight */
+#toasts { position: absolute; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 3px; pointer-events: none; width: min(88vw, 380px); align-items: center; }
+#toasts.hud-strip { top: calc(112px + env(safe-area-inset-top)); bottom: auto; }
+#toasts.foot-strip { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
+#toasts.toasts-held { display: none !important; }
 .toast {
-  background: rgba(20,20,24,.92); color: var(--paper); border: 2px solid var(--yellow); padding: 4px 9px;
-  font-size: 10px; box-shadow: 3px 3px 0 rgba(0,0,0,.5); animation: toastIn .22s ease-out;
-  text-align: center; max-width: 100%;
+  background: rgba(20,20,24,.93); color: var(--paper); border: 2px solid var(--yellow); padding: 4px 9px;
+  font-size: 10.5px; box-shadow: 3px 3px 0 rgba(0,0,0,.5); animation: toastIn .22s ease-out;
+  text-align: center; max-width: 100%; word-break: keep-all;
 }
 .toast b { color: var(--yellow); display: block; font-size: 11px; }
+/* HUD chip: exactly one line, 24px tall, never eats a tap */
+.toast.compact {
+  display: flex; align-items: center; gap: 6px; padding: 3px 10px; white-space: nowrap;
+  font-size: 11px; line-height: 1.35; border-width: 2px; overflow: hidden;
+}
+.toast.compact b { display: inline; font-size: 11px; flex: 0 0 auto; letter-spacing: -0.01em; }
+.toast.compact span { overflow: hidden; text-overflow: ellipsis; color: #FFEFC9; font-size: 11px; min-width: 0; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-8px);} to { opacity: 1; transform: none; } }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; transition: opacity .12s; }
 .flash.on { opacity: .75; }
@@ -374,19 +394,13 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   .cardList { flex-direction: row; gap: 12px; align-items: stretch; }
   .card { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: 7px; padding: 11px; min-height: 0; }
   .card .ci { width: 76px; height: 76px; flex: 0 0 76px; }
-  .card .cl { font-size: 12px; }
+  .card .cl { font-size: 12.5px; }
   .titleBtns { max-width: 420px; }
-  .logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub {
-  font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
-}
 .logoSnap { font-size: 76px; }
   .gymList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .codexGrid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (max-height: 460px) {
-  .logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub {
-  font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
-}
 .logoSnap { font-size: 34px; }
   .logoSub { font-size: 9px; margin-top: 3px; }
   .titleIn { gap: 6px; }
@@ -419,7 +433,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .bossbar.rage .bfill { background: linear-gradient(#FF6A6A, #C1121F); }
 
 @media (max-height: 520px) {
-  #toasts { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 26%; width: min(46vw, 260px); }
+  #toasts.hud-strip { top: calc(86px + env(safe-area-inset-top)); width: min(58vw, 330px); }
   .bossbar { top: calc(44px + env(safe-area-inset-top)); width: min(62vw, 360px); }
 }
 
@@ -444,8 +458,6 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .applyBadge b { display: block; font-size: 9px; color: #6A5A62; letter-spacing: .06em; }
 .applyBadge span { font-family: "CrashSans", system-ui, sans-serif; font-size: 15px; }
 @keyframes badgeIn { from { opacity: 0; transform: translate(-50%, 8px) rotate(-3deg) scale(.9);} to { opacity: 1; } }
-
-#toasts.toasts-top { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
 
 </style>
 </head>
@@ -502,6 +514,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
         <span id="titleCoins">$ 0</span>
         <span id="titleAch">업적 0/20</span>
         <button class="linkbtn" data-act="sound">소리 켜짐</button>
+        <span id="titleVer" class="titleVer">v1.1.0</span>
       </div>
     </div>
   </section>
@@ -576,7 +589,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 (function () {
   const D = {};
 
-  D.VERSION = '1.0.0';
+  D.VERSION = '1.1.0';
 
   D.CHARS = [
     {
@@ -629,9 +642,9 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     },
     {
       id: 'roof', name: '옥상 헬기장', en: 'ROOFTOP HELIPAD', bg: 'bg_roof', vista: 'vista_roof',
-      tint: '#3FA9FF', ink: '#0C1B2A', waves: 4, boss: 'rip',
+      tint: '#3FA9FF', ink: '#0C1B2A', waves: 4, boss: 'rip', hpMul: 1.22,
       sub: '바람 부는 옥상. 발밑이 떨어져도 링은 계속된다.',
-      enemyMix: [['thug', 3, 'runner', 1], ['shield', 2, 'drone', 1], ['brute', 1, 'thug', 2, 'drone', 1], ['runner', 3, 'bomber', 2]]
+      enemyMix: [['thug', 5, 'runner', 2], ['shield', 3, 'drone', 2, 'bomber', 1], ['brute', 1, 'thug', 3, 'drone', 2, 'runner', 1], ['runner', 3, 'bomber', 2, 'brute', 1, 'shield', 1]]
     },
     {
       id: 'ring', name: '챔피언 콜로세움', en: 'CHAMPION COLOSSEUM', bg: 'bg_ring', vista: 'vista_ring',
@@ -1075,6 +1088,9 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   G.qa = { offscreenTele: 0, offscreenAttacks: 0, punchShake: 0, attacks: 0, hits: 0, punches: 0, heavies: 0, dodges: 0, kills: 0 };
   G.debug = {};
   G.lastBoss = null;
+  G.JUST_WINDOW = 0.22;
+  G.bottomPad = 150;   // world units of UI clearance under the fighter
+  G.ctrlTopPx = 0;     // px from the top where the thumb buttons begin
 
   /* ---------------- meta save ---------------- */
   const META_KEY = 'crash_ring_meta_v1';
@@ -1136,6 +1152,19 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   G.clearRun = function () { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
 
   /* ---------------- layout ---------------- */
+  G.measureUI = function () {
+    const H = G.view.h || (window.innerHeight || 640);
+    let top = H - 96;
+    const c = document.getElementById('controls');
+    if (c && c.getBoundingClientRect) {
+      const r = c.getBoundingClientRect();
+      if (r.height > 4 && r.top > 0) top = Math.min(H - 40, r.top - 6);
+    }
+    G.ctrlTopPx = top;
+    const padPx = Math.max(56, Math.min(190, H - top + 8));
+    G.bottomPad = padPx / (G.view.scale || 1);
+  };
+
   G.layout = function (w, h) {
     G.view.w = w; G.view.h = h;
     const scale = clamp(Math.min(w / 640, h / 470), 0.46, 1.22);
@@ -1148,12 +1177,13 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       G.player.x = clamp(G.player.x, 62, G.W - 62);
       G.player.y = clamp(G.player.y, 62, G.H - 62);
     }
+    G.measureUI();
     G.clampCam();
   };
 
   G.clampCam = function () {
     const hw = G.view.wu / 2, hh = G.view.hu / 2;
-    const sx = Math.min(hw * 0.22, 90), sy = Math.min(hh * 0.22, 110);
+    const sx = Math.min(hw * 0.22, 90), sy = Math.min(hh * 0.26, 172);
     G.cam.x = clamp(G.cam.x, hw - sx, G.W - hw + sx);
     G.cam.y = clamp(G.cam.y, hh - sy, G.H - hh + sy);
   };
@@ -1188,7 +1218,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       kind: 'player', char: c, x: sp.x, y: sp.y, vx: 0, vy: 0, r: 22,
       hp: 1, maxHp: 100, facing: -Math.PI / 2, st: 'idle',
       atk: null, combo: 0, comboT: 0, holdT: 0, charging: false, charge: 0,
-      dashT: 0, dashCd: 0, dashDX: 0, dashDY: 0, iframe: 0, justT: 0, justCount: 0,
+      dashT: 0, dashCd: 0, dashDX: 0, dashDY: 0, iframe: 0, justT: 0, justCount: 0, charging: false, charge: 0,
       flash: 0, hurtT: 0, critNext: 0, aura: 0, auraT: 0, trail: [], comboCount: 0, comboTimer: 0,
       stats: {}, castFlash: 0
     };
@@ -1366,6 +1396,8 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     const d = D.ENEMIES[type];
     if (!d) return null;
     let hp = d.hp * (1 + (G.run.endless ? G.run.waveIdx * 0.08 : 0));
+    const ar = G.run.endless ? null : G.arena();
+    if (ar && ar.hpMul) hp *= ar.hpMul;
     if (G.run.daily && G.run.daily.mods.includes('gold')) hp *= 1.25;
     if (G.run.daily && G.run.daily.mods.includes('rush')) hp *= 0.9;
     const e = {
@@ -1405,8 +1437,8 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   };
 
   /* ---------------- fx ---------------- */
-  G.popup = function (x, y, text, col, size, life) {
-    G.pops.push({ x, y, text, col: col || '#FFF6E2', size: size || 16, life: life || 0.7, t: 0, vy: -58, rot: rnd(-0.22, 0.22), stroke: '#141418' });
+  G.popup = function (x, y, text, col, size, life, comic) {
+    G.pops.push({ x, y, text, col: col || '#FFF6E2', size: size || 16, life: life || 0.7, t: 0, vy: -58, rot: rnd(-0.16, 0.16), stroke: '#141418', comic: !!comic });
   };
   G.ring = function (x, y, r, col, life, w) {
     G.fx.push({ k: 'ring', x, y, r0: r * 0.4, r1: r * 3.4, col, life: life || 0.3, t: 0, w: w || 4 });
@@ -1540,6 +1572,12 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 
   G.thirdHitFx = function (a) {
     const p = G.player, sk = G.skillCounts();
+    // the third punch shouts in the comic voice
+    if (Math.random() < 0.55) {
+      const wx = p.x + Math.cos(p.facing) * (a.reach * 0.95);
+      const wy = p.y - 62 + Math.sin(p.facing) * (a.reach * 0.62);
+      G.popup(wx, wy - 20, pick(D.COMIC_WORDS), '#FFFFFF', 24, 0.5, true);
+    }
     if (sk.flame) {
       for (const e of G.ents) {
         if (e.dead || (e.kind !== 'enemy' && e.kind !== 'boss')) continue;
@@ -1632,6 +1670,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     const col = o.crit ? '#FFD23F' : '#FFF6E2';
     G.popup(e.x + rnd(-8, 8), e.y - e.def.h * 0.86, (o.crit ? '' : '') + Math.round(dmg) + (o.crit ? '!' : ''), col, o.crit ? 22 : 16, o.crit ? 0.85 : 0.6);
     if (o.crit) { G.rays(e.x, e.y - e.def.h * 0.4, '#FFD23F', 9, 40); CR.S.play('crit'); }
+    if (o.crit && Math.random() < 0.42) G.popup(e.x + rnd(-10, 10), e.y - e.def.h * 1.14, pick(D.COMIC_WORDS), '#FFD23F', 22, 0.52, true);
     G.spark(e.x, e.y - e.def.h * 0.45, o.crit ? 9 : 5, o.crit ? '#FFD23F' : '#FFE9B8', o.crit ? 280 : 180);
     // lifesteal
     const sk = G.skillCounts();
@@ -1656,7 +1695,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     G.puff(e.x, e.y - 20, 8, '#F4E9D2');
     G.spark(e.x, e.y - 40, 8, '#FFFFFF', 220);
     if (e.kind === 'enemy') {
-      if (Math.random() < 0.22) G.popup(e.x, e.y - e.def.h * 1.1, pick(D.COMIC_WORDS), '#FFC93C', 18, 0.55);
+      if (Math.random() < 0.45) G.popup(e.x, e.y - e.def.h * 1.1, pick(D.COMIC_WORDS), '#FFC93C', 22, 0.55, true);
       G.ring(e.x, e.y, 16, '#FFE9B8', 0.22, 3);
       CR.S.play('hit');
       G.checkCodex('e_' + e.type);
@@ -1688,6 +1727,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     const p = G.player;
     G.qa.heavies++;
     if (!p || p.hp <= 0) return;
+    p.charging = false;
     const c = p.char;
     p.st = 'attack';
     p.atk = {
@@ -1706,28 +1746,40 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     }
     CR.S.play('heavy');
     G.fx.push({ k: 'swing', x: p.x, y: p.y, ang: p.facing, r: p.reach * 1.3, life: 0.18, t: 0, col: '#FFD23F', big: true });
+    const ch = charge || 0;
+    G.fx.push({ k: 'rays', x: p.x + Math.cos(p.facing) * 26, y: p.y - 54 + Math.sin(p.facing) * 18, col: '#FFF6E2', n: 10, len: 36 + ch * 34, life: 0.2, t: 0, rot: p.facing });
+    G.ring(p.x + Math.cos(p.facing) * 46, p.y + Math.sin(p.facing) * 24 - 18, 20 + ch * 18, '#FFD23F', 0.24, 5);
   };
 
   G.resolveHeavy = function () {
     const p = G.player, a = p.atk;
-    let hit = false;
+    let hit = false, broke = false;
     for (const e of G.ents) {
       if (e.dead || (e.kind !== 'enemy' && e.kind !== 'boss')) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y) - e.r;
       if (d > a.reach) continue;
       if (Math.abs(angDiff(Math.atan2(e.y - p.y, e.x - p.x), p.facing)) > a.arc / 2) continue;
+      if (e.guard) broke = true;
       G.hitEnemy(e, a.dmg, { crit: true, kb: 3.2, from: p, step: 3 });
       e.stun = Math.max(e.stun, 0.35);
       hit = true;
     }
     const bx = p.x + Math.cos(p.facing) * a.reach * 0.72, by = p.y + Math.sin(p.facing) * a.reach * 0.72;
     G.ring(bx, by, 46, '#FFD23F', 0.34, 6);
-    G.rays(bx, by, '#FFF6E2', 12, 60);
-    G.spark(bx, by, 14, '#FFD23F', 300);
+    G.ring(bx, by, 22, '#FFFFFF', 0.2, 9);
+    G.rays(bx, by, '#FFF6E2', 14, 66);
+    G.spark(bx, by, 16, '#FFD23F', 320);
     G.cam.shake = Math.max(G.cam.shake, 1.8);
     G.hitstop = Math.max(G.hitstop, 0.07);
     CR.S.play('boom');
-    if (hit) G.popup(bx, by - 30, 'BREAK!', '#FFD23F', 24, 0.7);
+    if (hit) {
+      G.popup(bx, by - 40, pick(['SMASH!', 'CRASH!', 'BOOM!']), '#FFD23F', 32, 0.62, true);
+      if (broke) {
+        G.popup(bx + 26, by - 108, 'GUARD BREAK!', '#FFFFFF', 17, 0.95);
+        G.spark(bx, by - 10, 10, '#B9C4D0', 260);
+        G.ring(bx, by, 34, '#B9C4D0', 0.4, 5);
+      }
+    }
   };
 
   G.dodge = function () {
@@ -1743,14 +1795,30 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     p.dashCd = p.dashCdMax;
     p.st = 'dash';
     p.atk = null;
-    // JUST DODGE: any on-screen telegraph about to land
+    // JUST DODGE: a telegraph (or bullet) that lands within the last 0.22s
     let just = false;
     for (const e of G.ents) {
-      if (e.dead) continue;
-      if (e.tel && e.tel.t > e.tel.dur * 0.42 && G.inView(e.x, e.y, 120)) just = true;
+      if (e.dead || !e.tel) continue;
+      const left = (e.tel.dur || 0) - (e.tel.t || 0);
+      if (left > 0 && left <= G.JUST_WINDOW && G.inView(e.x, e.y, 120)) { just = true; break; }
     }
-    for (const pr of G.projs) {
-      if (pr.hostile && Math.hypot(pr.x - p.x, pr.y - p.y) < 170 && G.inView(pr.x, pr.y, 60)) just = true;
+    if (!just) {
+      for (const pr of G.projs) {
+        if (!pr.hostile) continue;
+        if (pr.kind === 'bomb') {
+          const left = (pr.dur || 0) - (pr.t || 0);
+          if (left > 0 && left <= G.JUST_WINDOW && Math.hypot(p.x - pr.tx, p.y - pr.ty) < 90) { just = true; break; }
+          continue;
+        }
+        const vx = pr.vx || 0, vy = pr.vy || 0;
+        const sp = Math.hypot(vx, vy);
+        if (sp < 1) continue;
+        const dx = p.x - pr.x, dy = (p.y - 42) - pr.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 14) { just = true; break; }
+        if ((dx * vx + dy * vy) / (d * sp) < 0.55) continue; // flying away
+        if (d / sp <= G.JUST_WINDOW && G.inView(pr.x, pr.y, 60)) { just = true; break; }
+      }
     }
     CR.S.play('dodge');
     G.fx.push({ k: 'dash', x: p.x, y: p.y, ang: a, life: 0.22, t: 0 });
@@ -1873,13 +1941,20 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   G.updateCam = function (dt) {
     const p = G.player;
     if (!p) return;
-    let tx = p.x, ty = p.y - 30;
     const boss = G.ents.find((e) => e.kind === 'boss' && !e.dead);
+    // bias the frame downward a little so the fighter sits above the thumb buttons
+    let tx = p.x, ty = p.y - 30 + G.bottomPad * 0.34;
     if (boss) {
       // keep the boss and the fighter in the same frame
       tx = p.x * 0.66 + boss.x * 0.34;
-      ty = (p.y - 30) * 0.66 + (boss.y - 40) * 0.34;
+      ty = (p.y - 30) * 0.66 + (boss.y - 40) * 0.34 + G.bottomPad * 0.30;
     }
+    // never let the fighter (or the boss beside him) sink behind [회피] / [타격]
+    const scale = G.view.scale || 1;
+    const lowFeet = Math.max(p.y, boss ? boss.y : -1e9);
+    const maxSy = (G.ctrlTopPx || (G.view.h - 96)) - 18;
+    const feetSy = (lowFeet - ty) * scale + G.view.h / 2;
+    if (feetSy > maxSy) ty += (feetSy - maxSy) / scale;
     G.cam.x = lerp(G.cam.x, tx, Math.min(1, dt * 6));
     G.cam.y = lerp(G.cam.y, ty, Math.min(1, dt * 6));
     G.clampCam();
@@ -1897,6 +1972,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     if (p.flash > 0) p.flash -= dtRaw;
     if (p.hurtT > 0) p.hurtT -= dtRaw;
     if (p.justT > 0) { p.justT -= dtRaw; }
+    if (p.charging) p.charge = Math.min(1, (p.charge || 0) + dtRaw * 1.05);
     if (p.auraT > 0) p.auraT -= dt;
     if (p.castFlash > 0) p.castFlash -= dtRaw;
     if (p.comboTimer > 0) { p.comboTimer -= dt; if (p.comboTimer <= 0) p.comboCount = 0; }
@@ -2606,15 +2682,17 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     cv.height = Math.round(H * dpr);
   };
 
-  R.font = function (size, weight) {
-    return (weight || 900) + ' ' + size + 'px "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif';
+  R.font = function (size, weight, body) {
+    const fam = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Pretendard", system-ui, sans-serif';
+    return (weight || 900) + ' ' + size + 'px ' + (body ? fam : '"CrashSans", ' + fam);
   };
 
   function txt(s, x, y, size, col, align, stroke, strokeW, rot) {
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
-    ctx.font = R.font(size);
+    // small Korean labels read better in the gothic; the comic face is for shouting
+    ctx.font = R.font(size, 900, size < 26 && /[\uAC00-\uD7A3]/.test(String(s || '')));
     ctx.textAlign = align || 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -2891,17 +2969,11 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       });
     }
     shadow(p.x, p.y, 66, 0.42);
-    // player marker: feet ring + chevron so the fighter always reads
+    // feet ring stays on the ground under the fighter
     ctx.save();
     ctx.globalAlpha = 0.85;
     ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.ellipse(p.x, p.y, 34, 13, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 0.9;
-    const by = p.y - 128 + Math.sin(G().time * 5) * 3;
-    ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(p.x, by + 10); ctx.lineTo(p.x - 9, by - 4); ctx.lineTo(p.x + 9, by - 4);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
     // aura
     if (p.aura > 0) {
@@ -2966,6 +3038,32 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       if (G().hasSkill('bolt')) { ctx.strokeStyle = '#6BD5FF'; ctx.lineWidth = 3; star(fx, fy, sz * 1.7, sz * 0.7, 5, false); }
       ctx.restore();
     }
+    // charging a heavy punch — the fist winds up until it is let go
+    if (p.charging) {
+      const ch = Math.max(0, Math.min(1, p.charge || 0));
+      const fx = p.x + Math.cos(p.facing) * (p.reach * 0.7);
+      const fy = p.y - 54 + Math.sin(p.facing) * (p.reach * 0.45);
+      const pulse = 0.92 + Math.sin(G().time * 18) * 0.08;
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(fx, fy, (17 + ch * 26) * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,210,63,' + (0.18 + ch * 0.28) + ')';
+      ctx.beginPath(); ctx.arc(fx, fy, 11 + ch * 17, 0, Math.PI * 2); ctx.fill();
+      const n = 3 + Math.round(ch * 4);
+      for (let i = 0; i < n; i++) {
+        const a = G().time * (6 + ch * 11) + i * (Math.PI * 2 / n);
+        const rr = (24 + ch * 22) * pulse;
+        ctx.fillStyle = i % 2 ? '#FFF6E2' : '#FFD23F';
+        ctx.beginPath(); ctx.arc(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr * 0.72, 2.6 + ch * 2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.45 + ch * 0.4;
+      ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, 28 + ch * 26, 10 + ch * 8, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     // just-dodge ring
     if (p.justT > 0) {
       ctx.save();
@@ -2974,6 +3072,18 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       ctx.beginPath(); ctx.arc(p.x, p.y - 50, 70 * (1.4 - p.justT), 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
+  };
+
+  // the fighter's chevron, drawn last so a crowd can never swallow him
+  R.drawPlayerMarker = function (p) {
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    const by = p.y - 128 + Math.sin(G().time * 5) * 3;
+    ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(p.x, by + 10); ctx.lineTo(p.x - 9, by - 4); ctx.lineTo(p.x + 9, by - 4);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
   };
 
   function star(x, y, r1, r2, n, fill) {
@@ -3187,10 +3297,37 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       ctx.translate(q.x, q.y);
       ctx.rotate(q.rot);
       ctx.scale(pop, pop);
-      txt(q.text, 0, 0, q.size, q.col, 'center', INK, Math.max(3, q.size * 0.24));
+      if (q.comic) {
+        // comic-book shout: ink-outlined burst behind the word
+        ctx.font = R.font(q.size * 0.62);
+        const w = Math.max(30, ctx.measureText(q.text).width * 0.66);
+        const h = q.size * 0.5;
+        ctx.save();
+        ctx.rotate(-0.07);
+        ctx.fillStyle = q.col;
+        ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+        burst(0, 0, w + 10, h + 6, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+        txt(q.text, 0, 0, q.size * 0.62, INK, 'center', false);
+      } else {
+        txt(q.text, 0, 0, q.size, q.col, 'center', INK, Math.max(3, q.size * 0.24));
+      }
       ctx.restore();
     });
   };
+
+  function burst(cx, cy, rx, ry, n) {
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2;
+      const k = i % 2 ? 0.62 : 1;
+      const px = cx + Math.cos(a) * rx * k;
+      const py = cy + Math.sin(a) * ry * k;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
 
   /* ---------- edge markers ---------- */
   R.drawOffscreenMarkers = function () {
@@ -3311,6 +3448,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     list.forEach((e) => {
       if (e.y >= (G_.player ? G_.player.y : 0)) R.drawEnemy(e);
     });
+    if (G_.player && !G_.player.dead) R.drawPlayerMarker(G_.player);
     R.drawProjs();
     R.drawFx();
     R.drawOffscreenMarkers();
@@ -3333,6 +3471,13 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   const D = CR.D;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const src = (k) => (window.CR_ASSETS && window.CR_ASSETS[k]) || '';
+  // dark ink on light skill colours, paper on dark ones
+  const inkOn = (hex) => {
+    const c = String(hex || '#FFC93C').replace('#', '');
+    if (c.length !== 6) return '#141418';
+    const r = parseInt(c.substr(0, 2), 16), g = parseInt(c.substr(2, 2), 16), b = parseInt(c.substr(4, 2), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 168 ? '#141418' : '#FFFFFF';
+  };
 
   UI.selChar = 'blaze';
   UI.codexTab = '파이터';
@@ -3348,7 +3493,15 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     $('#hud').classList.toggle('hidden', !battle);
     $('#controls').classList.toggle('hidden', !battle);
     if (name !== 'battle') $('#joy').classList.add('hidden');
-    $('#toasts').classList.toggle('toasts-top', !(name === 'battle' || name === 'cards'));
+    // toasts: thin strip under the HUD while fighting, foot of the sheet elsewhere, hidden while a modal is up
+    const strip = $('#toasts');
+    const held = (name === 'cards' || name === 'pause' || name === 'select' || name === 'map');
+    strip.classList.toggle('hud-strip', name === 'battle' || name === 'cards');
+    strip.classList.toggle('foot-strip', !(name === 'battle' || name === 'cards'));
+    strip.classList.toggle('toasts-held', held);
+    UI.syncToastFont();
+    if (!held) UI.pumpToasts();
+    if (CR.G && CR.G.measureUI && (name === 'battle' || name === 'cards')) { CR.G.measureUI(); CR.G.clampCam(); }
     if (name === 'title') UI.renderTitle();
     if (name === 'select') UI.renderSelect();
     if (name === 'map') UI.renderMap();
@@ -3357,19 +3510,53 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     if (name === 'pause') UI.renderPause();
   };
 
+  /* one line at a time — compact chip in battle, full toast on sheets */
+  UI.toastQueue = [];
+  UI.toastBusy = false;
+  UI.toastWait = 0;
+
+  UI.syncToastFont = function () {
+    const strip = $('#toasts');
+    if (!strip) return;
+    strip.querySelectorAll('.toast').forEach((el) => el.classList.toggle('compact', strip.classList.contains('hud-strip')));
+  };
+
   UI.toast = function (title, sub) {
-    if (CR.G && CR.G.mode === 'battle' && CR.G.banner) {
-      setTimeout(() => UI.toast(title, sub), 1500);
+    if (!title) return;
+    const q = UI.toastQueue;
+    if (q.length && q[q.length - 1].title === title && q[q.length - 1].sub === (sub || '')) return;
+    q.push({ title: String(title), sub: sub ? String(sub) : '' });
+    while (q.length > 4) q.shift();
+    UI.pumpToasts();
+  };
+
+  UI.pumpToasts = function () {
+    const strip = $('#toasts');
+    if (!strip || UI.toastBusy || !UI.toastQueue.length) return;
+    if (strip.classList.contains('toasts-held')) return;
+    const G = CR.G;
+    if (G && G.mode === 'battle' && G.banner) {
+      clearTimeout(UI.toastWait);
+      UI.toastWait = setTimeout(UI.pumpToasts, 350);
       return;
     }
-    const box = $('#toasts');
+    const item = UI.toastQueue.shift();
+    UI.toastBusy = true;
+    const compact = strip.classList.contains('hud-strip');
+    const sub = item.sub && (!compact || item.sub.length <= 18) ? item.sub : '';
     const el = document.createElement('div');
-    el.className = 'toast';
-    el.innerHTML = '<b>' + esc(title) + '</b>' + (sub ? esc(sub) : '');
-    box.appendChild(el);
-    while (box.children.length > 2) box.removeChild(box.firstChild);
-    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .4s'; }, 2600);
-    setTimeout(() => { if (el.parentNode) el.remove(); }, 3100);
+    el.className = 'toast' + (compact ? ' compact' : '');
+    el.innerHTML = '<b>' + esc(item.title) + '</b>' + (sub ? (compact ? '<span>' + esc(sub) + '</span>' : esc(sub)) : '');
+    el.title = item.sub || '';
+    while (strip.firstChild) strip.removeChild(strip.firstChild);
+    strip.appendChild(el);
+    const life = compact ? 1900 : 2900;
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .35s'; }, life);
+    setTimeout(() => {
+      if (el.parentNode) el.remove();
+      UI.toastBusy = false;
+      UI.pumpToasts();
+    }, life + 420);
   };
 
   UI.flash = function () {
@@ -3404,6 +3591,8 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       $('.titleFoot').appendChild(d);
     }
     $('#titleProg').textContent = '아레나 ' + cleared + '/3';
+    const ver = $('#titleVer');
+    if (ver) ver.textContent = 'v' + D.VERSION;
   };
 
   /* ---------- character select ---------- */
@@ -3521,7 +3710,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     const run = CR.G.run;
     $('#cardList').innerHTML = picks.map((s) => {
       const have = run.skills.filter((x) => x === s.id).length;
-      return '<button class="card" data-act="card:' + s.id + '" style="--cc:' + s.col + '">' +
+      return '<button class="card" data-act="card:' + s.id + '" style="--cc:' + s.col + ';--ci:' + inkOn(s.col) + '">' +
         '<div class="ci"><img src="' + src(s.icon) + '" alt=""></div>' +
         '<div class="cm">' +
         '<div class="cn">' + esc(s.name) + '<i>' + (have ? have + ' → ' + (have + 1) : 'NEW') + '</i></div>' +
@@ -3768,6 +3957,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       holdTimer = setTimeout(() => {
         if (!punchHeld) return;
         charging = true;
+        if (G.player) { G.player.charging = true; G.player.charge = 0; }
         $('#chargeRing').classList.add('on');
         bp.classList.add('charging');
       }, 190);
@@ -3783,6 +3973,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
         const held = (performance.now() - chargeStart) / 1000;
         const charge = Math.max(0.2, Math.min(1, (held - 0.19) / 0.75));
         charging = false;
+        if (G.player) G.player.charging = false;
         if (G.mode === 'battle' && !G.paused) G.startHeavy(charge);
       }
     };
@@ -3951,24 +4142,29 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       if (best) {
         const ang = Math.atan2(best.y - p.y, best.x - p.x);
         const ideal = p.reach * 0.75 + best.r;
-        if (bd > ideal) { mx = Math.cos(ang); my = Math.sin(ang); }
+        // in reach: square up to the target (so the punch arc faces him) and strike
+        if (bd < p.reach + 12) {
+          mx = Math.cos(ang) * 0.6; my = Math.sin(ang) * 0.6;
+          if (atkCd <= 0) { G.startPunch(); atkCd = 0.13; }
+        } else if (bd > ideal) { mx = Math.cos(ang); my = Math.sin(ang); }
         else if (bd < ideal * 0.55) { mx = -Math.cos(ang); my = -Math.sin(ang); }
-        // dodge away from a landing telegraph
-        let danger = false;
+        // dodge away from a landing telegraph — timed for the just window (~0.22s)
+        let danger = false, soonest = 9;
         for (const e of G.ents) {
           if (!e.tel || e.dead) continue;
-          const tt = e.tel, k = tt.t / tt.dur;
-          if (k > 0.55 && k < 1) {
-            if ((tt.kind === 'arc' || tt.kind === 'bossArc') && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 70) + 30) danger = true;
-            if (tt.kind === 'circle' && Math.hypot(tt.x - p.x, tt.y - p.y) < (tt.r || 60) + 20) danger = true;
-            if (tt.kind === 'lane' && Math.hypot(e.x - p.x, e.y - p.y) < 200) danger = true;
-            if (tt.kind === 'bossSlam' && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 180)) danger = true;
-            if (tt.kind === 'bossLane' && Math.hypot(e.x - p.x, e.y - p.y) < 320) danger = true;
-            if (tt.kind === 'sight' && Math.hypot(e.x - p.x, e.y - p.y) < 460) danger = true;
+          const tt = e.tel, k = tt.t / tt.dur, left = tt.dur - tt.t;
+          if (k > 0.5) {
+            let near = false;
+            if ((tt.kind === 'arc' || tt.kind === 'bossArc') && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 70) + 30) near = true;
+            if (tt.kind === 'circle' && Math.hypot(tt.x - p.x, tt.y - p.y) < (tt.r || 60) + 20) near = true;
+            if (tt.kind === 'lane' && Math.hypot(e.x - p.x, e.y - p.y) < 200) near = true;
+            if (tt.kind === 'bossSlam' && Math.hypot(e.x - p.x, e.y - p.y) < (tt.r || 180)) near = true;
+            if (tt.kind === 'bossLane' && Math.hypot(e.x - p.x, e.y - p.y) < 320) near = true;
+            if (tt.kind === 'sight' && Math.hypot(e.x - p.x, e.y - p.y) < 460) near = true;
+            if (near) { danger = true; soonest = Math.min(soonest, left); }
           }
         }
-        if (danger && dodgeCd <= 0) { G.dodge(); dodgeCd = 0.55; }
-        if (bd < p.reach + 10) { if (atkCd <= 0) { G.startPunch(); atkCd = 0.13; } }
+        if (danger && dodgeCd <= 0 && soonest <= 0.225) { G.dodge(); dodgeCd = 0.55; }
         if (bd < p.reach * 1.4 && heavyCd <= 0) { G.startHeavy(0.8); heavyCd = 4.5; }
       }
       G.input = { x: mx, y: my, len: Math.hypot(mx, my) ? 1 : 0 };

@@ -29,7 +29,8 @@ body {
   font-weight: 700;
   letter-spacing: -0.01em;
 }
-button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; font-weight: 400; color: var(--ink); cursor: pointer; border: 0; background: none; }
+/* body copy stays on a clean gothic so 10~12px Korean never smears */
+button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; font-weight: 700; color: var(--ink); cursor: pointer; border: 0; background: none; }
 .hidden { display: none !important; }
 #app {
   position: fixed; inset: 0; inset: 0 0 auto 0; height: 100vh; height: 100dvh;
@@ -160,9 +161,17 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   padding: calc(12px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
 }
 .logoWrap { margin-bottom: 4px; }
-.logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub {
-  font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
+/* display face (Black Han Sans): big titles, badges and comic shouting only */
+.logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub, .btn, .charPick, .acGo, .applyBadge span, .resultHead {
+  font-family: "CrashSans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
 }
+/* everything below is body copy — force the clean gothic even inside <button> cards */
+.card, .card .cn i, .card .cl, .card .cv, .cardFoot, .charBlurb, .statRow, .gymRow .gd, .gymRow .gn span,
+.codexCard b, .codexCard small, .achRow, .achRow span, .rRow, .pauseInfo, .sheetNote, .arenaCard .acSub,
+.arenaCard .acFoot, .toast, .toast b, .toast span, .tab, .gymBuy, .xbtn, .linkbtn, .iconbtn, .resultBtns .btn {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+.resultBtns .btn { font-family: "CrashSans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400; }
 .logoSnap {
   font-size: clamp(38px, 15vw, 74px); line-height: .86; color: var(--paper);
   text-shadow: 4px 4px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 8px 8px 0 rgba(230,57,70,.85);
@@ -183,6 +192,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 }
 .titleFoot span { background: rgba(20,20,24,.6); border: 2px solid rgba(255,248,231,.3); padding: 3px 7px; font-variant-numeric: tabular-nums; }
 .linkbtn { color: var(--yellow); font-size: 11px; border-bottom: 2px solid var(--yellow); padding: 2px 0; }
+.titleVer { background: none !important; border: 0 !important; padding: 0 !important; color: rgba(255,248,231,.5); font-size: 10px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 
 /* buttons */
 .btn {
@@ -209,7 +219,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   margin-left: auto; width: 38px; height: 38px; border: 3px solid var(--ink); background: var(--paper);
   box-shadow: 3px 3px 0 var(--ink); font-size: 16px; flex: 0 0 auto;
 }
-.sheetNote { margin: 0 0 10px; font-size: 12px; color: #4A4048; }
+.sheetNote { margin: 0 0 10px; font-size: 12.5px; color: #4A4048; }
 
 /* character select */
 .charList { display: flex; flex-direction: column; gap: 10px; }
@@ -229,8 +239,8 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .charName { font-size: 19px; line-height: 1.05; display: flex; align-items: baseline; gap: 6px; }
 .charName small { font-size: 10px; color: #7A6A72; letter-spacing: .06em; }
 .charTag { font-size: 11px; background: var(--ink); color: var(--paper); padding: 2px 6px; width: max-content; transform: skew(-6deg); }
-.charBlurb { font-size: 11px; color: #4A4048; line-height: 1.35; }
-.statRow { display: flex; gap: 6px; font-size: 10px; color: #33262C; margin-top: 2px; flex-wrap: wrap; }
+.charBlurb { font-size: 11.5px; color: #443841; line-height: 1.4; }
+.statRow { display: flex; gap: 6px; font-size: 10.5px; color: #33262C; margin-top: 2px; flex-wrap: wrap; }
 .statRow span { background: var(--paper2); border: 1.5px solid var(--ink); padding: 1px 5px; font-variant-numeric: tabular-nums; }
 .charPick {
   position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; padding: 6px 10px; border: 3px solid var(--ink);
@@ -254,7 +264,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .arenaCard.locked { filter: grayscale(.9) brightness(.8); }
 .arenaCard .acName { font-size: 20px; text-shadow: 3px 3px 0 #000; }
 .arenaCard .acEn { font-size: 9px; letter-spacing: .16em; color: var(--yellow); }
-.arenaCard .acSub { font-size: 11px; color: #F7F0E6; max-width: 70%; line-height: 1.3; text-shadow: 0 1px 3px #000; }
+.arenaCard .acSub { font-size: 11.5px; color: #F7F0E6; max-width: 78%; line-height: 1.35; text-shadow: 0 1px 3px #000; }
 .arenaCard .acFoot { margin-top: auto; display: flex; gap: 6px; font-size: 10px; flex-wrap: wrap; }
 .arenaCard .acFoot b { background: var(--yellow); color: var(--ink); padding: 1px 5px; }
 .arenaCard .acGo {
@@ -284,11 +294,11 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .card .ci img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .card .cm { flex: 1 1 auto; min-width: 0; }
 .card .cn { font-size: 18px; display: flex; align-items: center; gap: 5px; }
-.card .cn i { font-size: 9px; font-style: normal; background: var(--ink); color: var(--paper); padding: 1px 4px; }
-.card .cl { font-size: 11px; color: #3D3037; line-height: 1.3; margin-top: 2px; }
-.card .cv { font-size: 10px; margin-top: 3px; color: #fff; background: var(--cc, #FFC93C); display: inline-block; padding: 1px 6px; border: 1.5px solid var(--ink); font-variant-numeric: tabular-nums; }
+.card .cn i { font-size: 9.5px; font-style: normal; font-weight: 800; background: var(--ink); color: var(--paper); padding: 1px 4px; }
+.card .cl { font-size: 12px; color: #33262C; line-height: 1.35; margin-top: 2px; }
+.card .cv { font-size: 11px; margin-top: 3px; color: var(--ci, #fff); background: var(--cc, #FFC93C); display: inline-block; padding: 1px 6px; border: 1.5px solid var(--ink); font-variant-numeric: tabular-nums; }
 .card:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--ink); }
-.cardFoot { text-align: center; font-size: 10px; color: #5A4C54; padding-top: 8px; }
+.cardFoot { text-align: center; font-size: 11px; color: #5A4C54; padding-top: 8px; }
 
 /* pause / result */
 .screen.sheet { display: flex; flex-direction: column; }
@@ -318,7 +328,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .gymRow .gm { flex: 1 1 auto; min-width: 0; }
 .gymRow .gn { font-size: 14px; display: flex; justify-content: space-between; gap: 6px; }
 .gymRow .gn span { font-size: 10px; color: #7A6A72; }
-.gymRow .gd { font-size: 10px; color: #4A4048; margin-top: 1px; }
+.gymRow .gd { font-size: 11px; color: #443841; margin-top: 1px; line-height: 1.3; }
 .gymRow .pips { display: flex; gap: 2px; margin-top: 4px; }
 .gymRow .pips i { width: 14px; height: 7px; border: 1.5px solid var(--ink); background: #E8DCC4; }
 .gymRow .pips i.on { background: var(--yellow); }
@@ -333,23 +343,33 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .codexCard { border: 3px solid var(--ink); background: #fff; padding: 5px; text-align: center; box-shadow: 3px 3px 0 var(--ink); }
 .codexCard img { width: 100%; height: 62px; object-fit: contain; display: block; }
 .codexCard.unk { filter: grayscale(1); opacity: .45; }
-.codexCard b { font-size: 11px; display: block; margin-top: 2px; line-height: 1.15; }
-.codexCard small { font-size: 9px; color: #6A5A62; display: block; }
+.codexCard b { font-size: 11.5px; display: block; margin-top: 2px; line-height: 1.2; }
+.codexCard small { font-size: 10px; color: #6A5A62; display: block; line-height: 1.25; }
 .achHead { margin: 14px 0 7px; font-size: 15px; }
 .achHead span { font-size: 11px; background: var(--ink); color: var(--yellow); padding: 1px 6px; margin-left: 5px; }
 .achList { display: flex; flex-direction: column; gap: 5px; padding-bottom: 10px; }
-.achRow { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; border: 2px solid var(--ink); background: #fff; padding: 5px 8px; }
+.achRow { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; border: 2px solid var(--ink); background: #fff; padding: 5px 8px; }
 .achRow.done { background: #FFF2C4; }
-.achRow span { color: #6A5A62; font-size: 10px; }
+.achRow span { color: #6A5A62; font-size: 10.5px; }
 
-/* toasts */
-#toasts { position: absolute; top: auto; bottom: calc(206px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 4px; pointer-events: none; width: min(72vw, 300px); align-items: center; }
+/* toasts — one compact chip at a time, pinned under the HUD / boss bar during a fight */
+#toasts { position: absolute; left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 3px; pointer-events: none; width: min(88vw, 380px); align-items: center; }
+#toasts.hud-strip { top: calc(112px + env(safe-area-inset-top)); bottom: auto; }
+#toasts.foot-strip { top: auto; bottom: calc(16px + env(safe-area-inset-bottom)); }
+#toasts.toasts-held { display: none !important; }
 .toast {
-  background: rgba(20,20,24,.92); color: var(--paper); border: 2px solid var(--yellow); padding: 4px 9px;
-  font-size: 10px; box-shadow: 3px 3px 0 rgba(0,0,0,.5); animation: toastIn .22s ease-out;
-  text-align: center; max-width: 100%;
+  background: rgba(20,20,24,.93); color: var(--paper); border: 2px solid var(--yellow); padding: 4px 9px;
+  font-size: 10.5px; box-shadow: 3px 3px 0 rgba(0,0,0,.5); animation: toastIn .22s ease-out;
+  text-align: center; max-width: 100%; word-break: keep-all;
 }
 .toast b { color: var(--yellow); display: block; font-size: 11px; }
+/* HUD chip: exactly one line, 24px tall, never eats a tap */
+.toast.compact {
+  display: flex; align-items: center; gap: 6px; padding: 3px 10px; white-space: nowrap;
+  font-size: 11px; line-height: 1.35; border-width: 2px; overflow: hidden;
+}
+.toast.compact b { display: inline; font-size: 11px; flex: 0 0 auto; letter-spacing: -0.01em; }
+.toast.compact span { overflow: hidden; text-overflow: ellipsis; color: #FFEFC9; font-size: 11px; min-width: 0; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-8px);} to { opacity: 1; transform: none; } }
 .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; transition: opacity .12s; }
 .flash.on { opacity: .75; }
@@ -365,19 +385,13 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   .cardList { flex-direction: row; gap: 12px; align-items: stretch; }
   .card { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: 7px; padding: 11px; min-height: 0; }
   .card .ci { width: 76px; height: 76px; flex: 0 0 76px; }
-  .card .cl { font-size: 12px; }
+  .card .cl { font-size: 12.5px; }
   .titleBtns { max-width: 420px; }
-  .logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub {
-  font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
-}
 .logoSnap { font-size: 76px; }
   .gymList { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .codexGrid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 }
 @media (max-height: 460px) {
-  .logoSnap, .sheetHead h2, .resultHead, .card .cn, .achHead, .hud-arena b, .hudWave, .acName, .titleFoot b, .logoSub {
-  font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-weight: 400;
-}
 .logoSnap { font-size: 34px; }
   .logoSub { font-size: 9px; margin-top: 3px; }
   .titleIn { gap: 6px; }
@@ -410,7 +424,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .bossbar.rage .bfill { background: linear-gradient(#FF6A6A, #C1121F); }
 
 @media (max-height: 520px) {
-  #toasts { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 26%; width: min(46vw, 260px); }
+  #toasts.hud-strip { top: calc(86px + env(safe-area-inset-top)); width: min(58vw, 330px); }
   .bossbar { top: calc(44px + env(safe-area-inset-top)); width: min(62vw, 360px); }
 }
 
@@ -435,5 +449,3 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .applyBadge b { display: block; font-size: 9px; color: #6A5A62; letter-spacing: .06em; }
 .applyBadge span { font-family: "CrashSans", system-ui, sans-serif; font-size: 15px; }
 @keyframes badgeIn { from { opacity: 0; transform: translate(-50%, 8px) rotate(-3deg) scale(.9);} to { opacity: 1; } }
-
-#toasts.toasts-top { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }

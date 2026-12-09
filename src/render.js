@@ -23,15 +23,17 @@
     cv.height = Math.round(H * dpr);
   };
 
-  R.font = function (size, weight) {
-    return (weight || 900) + ' ' + size + 'px "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif';
+  R.font = function (size, weight, body) {
+    const fam = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Pretendard", system-ui, sans-serif';
+    return (weight || 900) + ' ' + size + 'px ' + (body ? fam : '"CrashSans", ' + fam);
   };
 
   function txt(s, x, y, size, col, align, stroke, strokeW, rot) {
     ctx.save();
     ctx.translate(x, y);
     if (rot) ctx.rotate(rot);
-    ctx.font = R.font(size);
+    // small Korean labels read better in the gothic; the comic face is for shouting
+    ctx.font = R.font(size, 900, size < 26 && /[\uAC00-\uD7A3]/.test(String(s || '')));
     ctx.textAlign = align || 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
@@ -308,17 +310,11 @@
       });
     }
     shadow(p.x, p.y, 66, 0.42);
-    // player marker: feet ring + chevron so the fighter always reads
+    // feet ring stays on the ground under the fighter
     ctx.save();
     ctx.globalAlpha = 0.85;
     ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 3.5;
     ctx.beginPath(); ctx.ellipse(p.x, p.y, 34, 13, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 0.9;
-    const by = p.y - 128 + Math.sin(G().time * 5) * 3;
-    ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(p.x, by + 10); ctx.lineTo(p.x - 9, by - 4); ctx.lineTo(p.x + 9, by - 4);
-    ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
     // aura
     if (p.aura > 0) {
@@ -383,6 +379,32 @@
       if (G().hasSkill('bolt')) { ctx.strokeStyle = '#6BD5FF'; ctx.lineWidth = 3; star(fx, fy, sz * 1.7, sz * 0.7, 5, false); }
       ctx.restore();
     }
+    // charging a heavy punch — the fist winds up until it is let go
+    if (p.charging) {
+      const ch = Math.max(0, Math.min(1, p.charge || 0));
+      const fx = p.x + Math.cos(p.facing) * (p.reach * 0.7);
+      const fy = p.y - 54 + Math.sin(p.facing) * (p.reach * 0.45);
+      const pulse = 0.92 + Math.sin(G().time * 18) * 0.08;
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(fx, fy, (17 + ch * 26) * pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,210,63,' + (0.18 + ch * 0.28) + ')';
+      ctx.beginPath(); ctx.arc(fx, fy, 11 + ch * 17, 0, Math.PI * 2); ctx.fill();
+      const n = 3 + Math.round(ch * 4);
+      for (let i = 0; i < n; i++) {
+        const a = G().time * (6 + ch * 11) + i * (Math.PI * 2 / n);
+        const rr = (24 + ch * 22) * pulse;
+        ctx.fillStyle = i % 2 ? '#FFF6E2' : '#FFD23F';
+        ctx.beginPath(); ctx.arc(fx + Math.cos(a) * rr, fy + Math.sin(a) * rr * 0.72, 2.6 + ch * 2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha = 0.45 + ch * 0.4;
+      ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, 28 + ch * 26, 10 + ch * 8, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
     // just-dodge ring
     if (p.justT > 0) {
       ctx.save();
@@ -391,6 +413,18 @@
       ctx.beginPath(); ctx.arc(p.x, p.y - 50, 70 * (1.4 - p.justT), 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
+  };
+
+  // the fighter's chevron, drawn last so a crowd can never swallow him
+  R.drawPlayerMarker = function (p) {
+    ctx.save();
+    ctx.globalAlpha = 0.95;
+    const by = p.y - 128 + Math.sin(G().time * 5) * 3;
+    ctx.fillStyle = '#FFD23F'; ctx.strokeStyle = INK; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(p.x, by + 10); ctx.lineTo(p.x - 9, by - 4); ctx.lineTo(p.x + 9, by - 4);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.restore();
   };
 
   function star(x, y, r1, r2, n, fill) {
@@ -604,10 +638,37 @@
       ctx.translate(q.x, q.y);
       ctx.rotate(q.rot);
       ctx.scale(pop, pop);
-      txt(q.text, 0, 0, q.size, q.col, 'center', INK, Math.max(3, q.size * 0.24));
+      if (q.comic) {
+        // comic-book shout: ink-outlined burst behind the word
+        ctx.font = R.font(q.size * 0.62);
+        const w = Math.max(30, ctx.measureText(q.text).width * 0.66);
+        const h = q.size * 0.5;
+        ctx.save();
+        ctx.rotate(-0.07);
+        ctx.fillStyle = q.col;
+        ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.lineJoin = 'round';
+        burst(0, 0, w + 10, h + 6, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+        txt(q.text, 0, 0, q.size * 0.62, INK, 'center', false);
+      } else {
+        txt(q.text, 0, 0, q.size, q.col, 'center', INK, Math.max(3, q.size * 0.24));
+      }
       ctx.restore();
     });
   };
+
+  function burst(cx, cy, rx, ry, n) {
+    ctx.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2;
+      const k = i % 2 ? 0.62 : 1;
+      const px = cx + Math.cos(a) * rx * k;
+      const py = cy + Math.sin(a) * ry * k;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+  }
 
   /* ---------- edge markers ---------- */
   R.drawOffscreenMarkers = function () {
@@ -728,6 +789,7 @@
     list.forEach((e) => {
       if (e.y >= (G_.player ? G_.player.y : 0)) R.drawEnemy(e);
     });
+    if (G_.player && !G_.player.dead) R.drawPlayerMarker(G_.player);
     R.drawProjs();
     R.drawFx();
     R.drawOffscreenMarkers();

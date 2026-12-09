@@ -100,6 +100,29 @@ RULES_JS = r"""
   if (b) G.hitEnemy(b, 99999, { from: G.player, crit: true });
   for (let i = 0; i < 60 * 2; i++) { G.update(1 / 60); CR.R.frame(); bossShakePeak = Math.max(bossShakePeak, G.cam.shake); }
   out.bossDeathShake = +bossShakePeak.toFixed(2);
+
+  // ---------- 5. just-dodge window is the last ~0.22s only ----------
+  CR_QA.start('blaze', 0);
+  const pj = G.player;
+  pj.x = G.W / 2; pj.y = G.H / 2; G.cam.x = pj.x; G.cam.y = pj.y;
+  G.ents.length = 0; G.run.spawnQueue = []; G.projs.length = 0;
+  const armTel = (left, dur) => {
+    const e = CR_QA.spawnAt('brute', pj.x + 140, pj.y);
+    e.cd = 999; e.hp = 9999; e.maxHp = 9999; e.st = 'tele';
+    e.tel = { kind: 'arc', t: Math.max(0, dur - left), dur: dur, ang: 0, r: 100, arc: 1.2, fired: false };
+    return e;
+  };
+  const tryDodge = () => { pj.dashCd = 0; pj.dashT = 0; const before = pj.justCount; G.dodge(); return pj.justCount - before; };
+  armTel(0.62, 0.9); out.justEarly = tryDodge();
+  G.ents.length = 0; armTel(0.20, 0.9); out.justLate = tryDodge();
+  G.ents.length = 0;
+  G.projs.push({ hostile: true, kind: 'bullet', x: pj.x - 92, y: pj.y - 42, vx: 470, vy: 0, t: 0, life: 2, r: 7, dmg: 8 });
+  out.justBulletNear = tryDodge();
+  G.projs.length = 0;
+  G.projs.push({ hostile: true, kind: 'bullet', x: pj.x - 230, y: pj.y - 42, vx: 470, vy: 0, t: 0, life: 2, r: 7, dmg: 8 });
+  out.justBulletFar = tryDodge();
+  G.projs.length = 0;
+  out.justWindow = G.JUST_WINDOW;
   return out;
 }
 """
@@ -123,6 +146,11 @@ with sync_playwright() as p:
     check("shake capped at 5.0", r["shakeCap"] <= 5.0, r["shakeCap"])
     check("shake decays to 0", r["shakeAfter3s"] == 0, r["shakeAfter3s"])
     check("boss death shake <= 5.0", r["bossDeathShake"] <= 5.0, r["bossDeathShake"])
+    check("just window is 0.22s", abs(r["justWindow"] - 0.22) < 1e-6, r["justWindow"])
+    check("early dodge is not a just dodge", r["justEarly"] == 0, r["justEarly"])
+    check("dodge in the last 0.22s is a just dodge", r["justLate"] == 1, r["justLate"])
+    check("bullet at 0.20s away is a just dodge", r["justBulletNear"] == 1, r["justBulletNear"])
+    check("bullet at 0.49s away is not a just dodge", r["justBulletFar"] == 0, r["justBulletFar"])
     check("no page errors", len(errs) == 0, errs[:3])
     b.close()
 
