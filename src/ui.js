@@ -251,6 +251,13 @@
     $('#btnDodge').style.opacity = p.dashCd > 0 ? 0.55 : 1;
     const boss = G.ents.find((e) => e.kind === 'boss' && !e.dead);
     const bbar = $('#bossBar');
+    // during a boss the bar sits right under the HP bar: step the skill/daily chips aside
+    const bossOn = !!(boss && run.isBossWave);
+    const srow = $('#skillRow'), dchips = $('#dailyChips');
+    if (srow) srow.style.display = bossOn ? 'none' : '';
+    if (dchips && !run.daily) dchips.style.display = '';
+    else if (dchips) dchips.style.display = bossOn ? 'none' : '';
+    if (bossOn) row.dataset.sig = '';
     if (boss && run.isBossWave) {
       bbar.classList.remove('hidden');
       $('#bossName').textContent = boss.def.name + ' · ' + (boss.phase === 2 ? '2페이즈' : boss.def.title);

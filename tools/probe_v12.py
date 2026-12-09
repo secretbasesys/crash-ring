@@ -39,6 +39,8 @@ RECTS = r"""
     W, H, player, boss: bossR,
     toasts: toastEls.map(r), toastCount: toastEls.length,
     hud: r(document.getElementById('hud')), controls: r(document.getElementById('controls')),
+    skills: r(document.getElementById('skillRow')), bossbar: r(document.getElementById('bossBar')),
+    skillsHidden: getComputedStyle(document.getElementById('skillRow')).display === 'none',
     badge: r(document.getElementById('applyBadge')), badgeVisible: !!document.querySelector('#applyBadge:not(.hidden)'),
     cardList: r(document.getElementById('cardList')), cards: Array.from(document.querySelectorAll('#cardList .card')).map(r),
     ult: r(document.getElementById('btnUlt')), punch: r(document.getElementById('btnPunch')),
@@ -190,6 +192,12 @@ with sync_playwright() as p:
         check("boss fight: toast x player 0", inter(pg, t, st["player"]) == 0, inter(pg, t, st["player"]))
         check("boss fight: toast x buttons 0", inter(pg, t, st["controls"]) == 0, inter(pg, t, st["controls"]))
         check("boss fight: toast one line", t["h"] <= 34, t["h"])
+    check("boss fight: boss bar clear of the skill chips",
+          st["skillsHidden"] or inter(pg, st["bossbar"], st["skills"]) == 0,
+          f"hidden={st['skillsHidden']} overlap={inter(pg, st['bossbar'], st['skills'])}")
+    check("boss fight: boss bar under the HUD", st["bossbar"]["y"] >= st["hud"]["y"], st["bossbar"])
+    pg.evaluate("()=>{ const G=CR.G, p=G.player; G.ents.forEach(e=>{ if(e.kind==='boss'&&!e.dead) G.killEnemy(e); }); G.run.isBossWave=false; G.run.spawnQueue=[]; CR.UI.syncHud(); }")
+    pg.wait_for_timeout(300)
     pg.screenshot(path=f"{SHOTS}/v12_boss_toast.png")
 
     # ---------- every boss has a working phase 2 ----------
