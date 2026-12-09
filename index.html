@@ -1293,7 +1293,7 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
     if (!p || p.hp <= 0) return;
     try {
       localStorage.setItem(RUN_KEY, JSON.stringify({
-        t: Date.now(), char: G.run.charId, arena: G.run.arenaIdx, arenaId: G.arena().id, wave: G.run.waveIdx,
+        t: Date.now(), char: G.run.charId, arena: G.run.arenaIdx, arenaId: G.run.endless ? '' : G.arena().id, wave: G.run.waveIdx,
         hp: Math.round(p.hp), maxHp: Math.round(p.maxHp), coins: G.run.coins,
         skills: G.run.skills, time: G.time, kills: G.run.kills, endless: !!G.run.endless,
         daily: G.run.daily || null, waveKills: G.run.waveKills
@@ -1306,7 +1306,7 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
       if (!raw) return null;
       const r = JSON.parse(raw);
       if (!r || !D.CHARS.find((c) => c.id === r.char)) return null;
-      if (!r.arenaId) {
+      if (!r.arenaId && !r.endless) {
         // v1.1 had [alley, roof, ring]; the colosseum is now index 4
         const map = [0, 1, 4];
         r.arena = map[r.arena] != null ? map[r.arena] : r.arena;
@@ -1403,7 +1403,9 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
 
   G.resumeRun = function (snap) {
     let idx = snap.arena;
-    if (snap.arenaId) {
+    if (snap.endless) {
+      idx = G.ENDLESS;
+    } else if (snap.arenaId) {
       const f = D.ARENAS.findIndex((a) => a.id === snap.arenaId);
       if (f >= 0) idx = f;
     }
@@ -1742,7 +1744,8 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
     const spot = p.spot ? 1.10 : 1;
     const spd = p.atkSpeed * wild * spot;
     const heatPassive = c.id === 'blaze' ? 1 + Math.min(0.24, (p.heat || 0) * 0.04) : 1;
-    const heatSkill = sk.heat ? 1 + Math.min(sk.heat >= 3 ? 0.45 : 0.25 * sk.heat, (G.run.waveT || 0) * (sk.heat >= 3 ? 0.025 : 0.015 * sk.heat)) : 1;
+    const heatCap = sk.heat >= 3 ? 0.45 : 0.10 + 0.15 * sk.heat;
+    const heatSkill = sk.heat ? 1 + Math.min(heatCap, (G.run.waveT || 0) * (sk.heat >= 3 ? 0.025 : 0.015)) : 1;
     const lowHp = (c.id === 'tank' && p.hp < p.maxHp * 0.35) ? 1.2 : 1;
     p.st = 'attack';
     p.atk = {
