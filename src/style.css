@@ -424,7 +424,8 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
 .bossbar.rage .bfill { background: linear-gradient(#FF6A6A, #C1121F); }
 
 @media (max-height: 520px) {
-  #toasts.hud-strip { top: calc(86px + env(safe-area-inset-top)); width: min(58vw, 330px); }
+  /* landscape: the top strip is taken by HUD + boss bar + wave banner, so the chip sits bottom-left */
+  #toasts.hud-strip { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 12px; transform: none; width: min(44vw, 300px); align-items: flex-start; }
   .bossbar { top: calc(44px + env(safe-area-inset-top)); width: min(62vw, 360px); }
 }
 

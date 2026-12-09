@@ -433,7 +433,8 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
 .bossbar.rage .bfill { background: linear-gradient(#FF6A6A, #C1121F); }
 
 @media (max-height: 520px) {
-  #toasts.hud-strip { top: calc(86px + env(safe-area-inset-top)); width: min(58vw, 330px); }
+  /* landscape: the top strip is taken by HUD + boss bar + wave banner, so the chip sits bottom-left */
+  #toasts.hud-strip { top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); left: 12px; transform: none; width: min(44vw, 300px); align-items: flex-start; }
   .bossbar { top: calc(44px + env(safe-area-inset-top)); width: min(62vw, 360px); }
 }
 
@@ -1228,6 +1229,7 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
     G.mode = 'battle';
     G.beginWave();
     G.banner = { text: G.arena().name, sub: G.run.endless ? '무한 아레나' : 'WAVE 1 / ' + (G.arena().waves + 1), t: 1.8, col: G.arena().tint };
+    if (CR.UI && CR.UI.pauseToasts) CR.UI.pauseToasts();
     G.saveRun();
     if (!G.meta.ach.includes('first')) G.award('first');
     G.checkCodex('c_' + charId);
@@ -1349,6 +1351,7 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
     G.banner = isBoss
       ? { text: D.BOSSES[table[0].boss].name, sub: D.BOSSES[table[0].boss].title + ' 등장', t: 2.0, col: '#FF3B5C', boss: true }
       : { text: 'WAVE ' + (G.run.waveIdx + 1), sub: a.name, t: 1.05, col: a.tint };
+    if (CR.UI && CR.UI.pauseToasts) CR.UI.pauseToasts();
     CR.S.music(isBoss ? 'boss' : 'fight');
   };
 
@@ -3530,6 +3533,19 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
     UI.pumpToasts();
   };
 
+  /* a wave banner is about to be drawn over that spot — put the chip back in line */
+  UI.pauseToasts = function () {
+    const strip = $('#toasts');
+    if (!strip) return;
+    const el = strip.querySelector('.toast');
+    if (!el) return;
+    const item = { title: el.dataset.title || el.textContent || '', sub: el.dataset.sub || '' };
+    el.remove();
+    UI.toastBusy = false;
+    if (item.title) UI.toastQueue.unshift(item);
+    while (UI.toastQueue.length > 4) UI.toastQueue.pop();
+  };
+
   UI.pumpToasts = function () {
     const strip = $('#toasts');
     if (!strip || UI.toastBusy || !UI.toastQueue.length) return;
@@ -3546,6 +3562,8 @@ button { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Not
     const sub = item.sub && (!compact || item.sub.length <= 18) ? item.sub : '';
     const el = document.createElement('div');
     el.className = 'toast' + (compact ? ' compact' : '');
+    el.dataset.title = item.title;
+    el.dataset.sub = item.sub;
     el.innerHTML = '<b>' + esc(item.title) + '</b>' + (sub ? (compact ? '<span>' + esc(sub) + '</span>' : esc(sub)) : '');
     el.title = item.sub || '';
     while (strip.firstChild) strip.removeChild(strip.firstChild);

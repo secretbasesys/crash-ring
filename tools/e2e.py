@@ -58,7 +58,7 @@ RECTS_JS = r"""
 }
 """
 INTER_JS = r"""
-(a, b) => { if (!a || !b) return 0;
+(arr) => { const a = arr[0], b = arr[1]; if (!a || !b) return 0;
   const w = Math.min(a.r, b.r) - Math.max(a.x, b.x);
   const h = Math.min(a.b, b.b) - Math.max(a.y, b.y);
   return (w > 0 && h > 0) ? +(w * h).toFixed(1) : 0; }
@@ -73,11 +73,15 @@ def toast_checks(pg, tag):
       const e=CR_QA.spawnAt('brute',90,90); e.hp=9999; e.maxHp=9999; CR_QA.freeze();
       p.x=G.W/2; p.y=G.H*0.55; G.cam.x=p.x; G.cam.y=p.y; }""")
     pg.wait_for_timeout(600)
-    pg.evaluate("()=>{ CR.G.banner={text:'WAVE 2',sub:'네온 뒷골목',t:1.6,col:'#FF2FA0'}; CR.UI.toast('업적 — 첫 링','첫 시합을 시작했다'); }")
-    pg.wait_for_timeout(600)
-    st = pg.evaluate(RECTS_JS)
-    check(f"[{tag}] toast held while wave banner shows", st["bannerActive"] and st["toastCount"] == 0,
-          f"banner={st['bannerActive']} toasts={st['toastCount']}")
+    # a banner on screen and a toast that must wait for it
+    pg.evaluate("()=>{ CR.G.banner={text:'WAVE 2',sub:'네온 뒷골목',t:3.0,col:'#FF2FA0'}; CR.UI.toast('업적 — 첫 링','첫 시합을 시작했다'); }")
+    bad = []
+    for _ in range(3):
+        pg.wait_for_timeout(380)
+        st = pg.evaluate(RECTS_JS)
+        bad.append((st["bannerActive"], st["toastCount"]))
+    check(f"[{tag}] no toast while the wave banner is up",
+          all(b for b, n in bad) and all(n == 0 for b, n in bad), bad)
     pg.evaluate("()=>{ CR.G.banner=null; }")
     pg.wait_for_timeout(900)
     st = pg.evaluate(RECTS_JS)
@@ -85,10 +89,13 @@ def toast_checks(pg, tag):
           f"{st['toastText']} y={st['toasts'][0]['y'] if st['toastCount'] else None}")
     if st["toastCount"]:
         t = st["toasts"][0]
-        check(f"[{tag}] toast x player overlap 0", pg.evaluate(INTER_JS, [t, st["player"]]) == 0)
-        check(f"[{tag}] toast x wave banner overlap 0", pg.evaluate(INTER_JS, [t, st["banner"]]) == 0)
-        check(f"[{tag}] toast above thumb buttons", t["b"] <= st["controls"]["y"] + 1, f"{t['b']:.0f} vs {st['controls']['y']:.0f}")
+        check(f"[{tag}] toast x player overlap 0", pg.evaluate(INTER_JS, [t, st["player"]]) == 0,
+              pg.evaluate(INTER_JS, [t, st["player"]]))
+        check(f"[{tag}] toast clear of thumb buttons", pg.evaluate(INTER_JS, [t, st["controls"]]) == 0,
+              pg.evaluate(INTER_JS, [t, st["controls"]]))
         check(f"[{tag}] toast is one thin line", t["h"] <= 34, t["h"])
+        if st["H"] >= 520:
+            check(f"[{tag}] toast sits under the HUD", t["y"] >= st["hud"]["b"] - 1, f"{t['y']:.0f} vs {st['hud']['b']:.0f}")
     # cards open + fresh toasts -> nothing may sit on the cards
     pg.evaluate("()=>{ const G=CR.G; G.ents.length=0; G.run.spawnQueue=[]; CR_QA.skipWave(); }")
     pg.wait_for_timeout(1700)

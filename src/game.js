@@ -169,6 +169,7 @@
     G.mode = 'battle';
     G.beginWave();
     G.banner = { text: G.arena().name, sub: G.run.endless ? '무한 아레나' : 'WAVE 1 / ' + (G.arena().waves + 1), t: 1.8, col: G.arena().tint };
+    if (CR.UI && CR.UI.pauseToasts) CR.UI.pauseToasts();
     G.saveRun();
     if (!G.meta.ach.includes('first')) G.award('first');
     G.checkCodex('c_' + charId);
@@ -290,6 +291,7 @@
     G.banner = isBoss
       ? { text: D.BOSSES[table[0].boss].name, sub: D.BOSSES[table[0].boss].title + ' 등장', t: 2.0, col: '#FF3B5C', boss: true }
       : { text: 'WAVE ' + (G.run.waveIdx + 1), sub: a.name, t: 1.05, col: a.tint };
+    if (CR.UI && CR.UI.pauseToasts) CR.UI.pauseToasts();
     CR.S.music(isBoss ? 'boss' : 'fight');
   };
 

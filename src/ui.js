@@ -65,6 +65,19 @@
     UI.pumpToasts();
   };
 
+  /* a wave banner is about to be drawn over that spot — put the chip back in line */
+  UI.pauseToasts = function () {
+    const strip = $('#toasts');
+    if (!strip) return;
+    const el = strip.querySelector('.toast');
+    if (!el) return;
+    const item = { title: el.dataset.title || el.textContent || '', sub: el.dataset.sub || '' };
+    el.remove();
+    UI.toastBusy = false;
+    if (item.title) UI.toastQueue.unshift(item);
+    while (UI.toastQueue.length > 4) UI.toastQueue.pop();
+  };
+
   UI.pumpToasts = function () {
     const strip = $('#toasts');
     if (!strip || UI.toastBusy || !UI.toastQueue.length) return;
@@ -81,6 +94,8 @@
     const sub = item.sub && (!compact || item.sub.length <= 18) ? item.sub : '';
     const el = document.createElement('div');
     el.className = 'toast' + (compact ? ' compact' : '');
+    el.dataset.title = item.title;
+    el.dataset.sub = item.sub;
     el.innerHTML = '<b>' + esc(item.title) + '</b>' + (sub ? (compact ? '<span>' + esc(sub) + '</span>' : esc(sub)) : '');
     el.title = item.sub || '';
     while (strip.firstChild) strip.removeChild(strip.firstChild);

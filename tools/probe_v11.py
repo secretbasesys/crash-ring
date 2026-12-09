@@ -63,7 +63,8 @@ RECTS = r"""
 """
 
 INTER = r"""
-(a, b) => {
+(arr) => {
+  const a = arr[0], b = arr[1];
   if (!a || !b) return 0;
   const w = Math.min(a.r, b.r) - Math.max(a.x, b.x);
   const h = Math.min(a.b, b.b) - Math.max(a.y, b.y);
@@ -121,10 +122,11 @@ def main():
             check(f"[{tag}] toast chip shows after banner", st["toastCount"] == 1, st["toastText"])
             if st["toastCount"]:
                 t = st["toasts"][0]
-                check(f"[{tag}] toast below HUD", t["y"] >= st["hud"]["b"] - 1, f"toast {t['y']:.0f} hudBottom {st['hud']['b']:.0f}")
+                if st["H"] >= 520:
+                    check(f"[{tag}] toast below HUD", t["y"] >= st["hud"]["b"] - 1, f"toast {t['y']:.0f} hudBottom {st['hud']['b']:.0f}")
                 if st["bossbar"]:
                     check(f"[{tag}] toast clear of boss bar", inter(pg, t, st["bossbar"]) == 0, "")
-                check(f"[{tag}] toast above thumb buttons", t["b"] <= st["controls"]["y"] + 1, f"toastBottom {t['b']:.0f} ctrlTop {st['controls']['y']:.0f}")
+                check(f"[{tag}] toast clear of thumb buttons", inter(pg, t, st["controls"]) == 0, inter(pg, t, st["controls"]))
                 check(f"[{tag}] toast x player overlap 0", inter(pg, t, st["player"]) == 0, inter(pg, t, st["player"]))
                 check(f"[{tag}] toast one line", t["h"] <= 34, t["h"])
                 pg.screenshot(path=f"{SHOTS}/v11_{tag}_toast.png")
