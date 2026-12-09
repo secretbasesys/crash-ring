@@ -103,10 +103,10 @@
     { id: 'crowd', name: '관중의 함성', desc: '이동 속도 +12% · 적도 +8%', col: '#FFC93C' },
     { id: 'glass', name: '유리 바닥', desc: '받는 피해 +25% · 코인 +40%', col: '#7CDFFF' },
     { id: 'double', name: '이중 보스', desc: '보스 체력 -35% · 둘이 나온다', col: '#FF3B5C' },
-    { id: 'fire', name: '불타는 링', desc: '10초마다 바닥이 불탄다', col: '#FF7A2F' },
+    { id: 'fire', name: '불타는 링', desc: '9초마다 발밑이 불붙는다 (적도 탄다)', col: '#FF7A2F' },
     { id: 'rush', name: '러시 아워', desc: '적 수 +50% · 공격력 -20%', col: '#9B6BFF' },
     { id: 'iron', name: '철인 시합', desc: '회복 없음 · 최대 체력 +40%', col: '#B9C4D0' },
-    { id: 'fast', name: '쾌속', desc: '모든 것이 20% 빠르다', col: '#22C3E6' },
+    { id: 'fast', name: '쾌속', desc: '적의 이동·공격이 20% 빠르다', col: '#22C3E6' },
     { id: 'gold', name: '황금 시합', desc: '코인 2배 · 적 체력 +25%', col: '#FFB800' }
   ];
 

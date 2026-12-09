@@ -677,10 +677,10 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     { id: 'crowd', name: '관중의 함성', desc: '이동 속도 +12% · 적도 +8%', col: '#FFC93C' },
     { id: 'glass', name: '유리 바닥', desc: '받는 피해 +25% · 코인 +40%', col: '#7CDFFF' },
     { id: 'double', name: '이중 보스', desc: '보스 체력 -35% · 둘이 나온다', col: '#FF3B5C' },
-    { id: 'fire', name: '불타는 링', desc: '10초마다 바닥이 불탄다', col: '#FF7A2F' },
+    { id: 'fire', name: '불타는 링', desc: '9초마다 발밑이 불붙는다 (적도 탄다)', col: '#FF7A2F' },
     { id: 'rush', name: '러시 아워', desc: '적 수 +50% · 공격력 -20%', col: '#9B6BFF' },
     { id: 'iron', name: '철인 시합', desc: '회복 없음 · 최대 체력 +40%', col: '#B9C4D0' },
-    { id: 'fast', name: '쾌속', desc: '모든 것이 20% 빠르다', col: '#22C3E6' },
+    { id: 'fast', name: '쾌속', desc: '적의 이동·공격이 20% 빠르다', col: '#22C3E6' },
     { id: 'gold', name: '황금 시합', desc: '코인 2배 · 적 체력 +25%', col: '#FFB800' }
   ];
 
@@ -1180,7 +1180,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       skills: [], endless: arenaIdx === 3, daily: opts.daily || null,
       startT: Date.now(), cards: 0, bossActive: false, cleared: false, spawnQueue: [], bossSpawned: false
     };
-    G.ents = []; G.projs = []; G.fx = []; G.pops = [];
+    G.ents = []; G.projs = []; G.fx = []; G.pops = []; G.firePits = [];
     G.time = 0; G.timeScale = 1; G.hitstop = 0; G.slowmo = 0; G.paused = false;
     const c = G.charById(charId);
     const sp = G.spawnPoint(true);
@@ -1778,6 +1778,14 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     }
   };
 
+  G.burnPlayer = function (dmg) {
+    const p = G.player;
+    if (!p || p.hp <= 0) return;
+    p.hp -= dmg * p.takeMul;
+    p.hurtT = Math.max(p.hurtT, 0.1);
+    if (p.hp <= 0) G.endRun(false);
+  };
+
   G.damagePlayer = function (dmg, fromX, fromY) {
     const p = G.player;
     if (!p || p.hp <= 0 || p.iframe > 0) return;
@@ -1827,7 +1835,39 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     G.updateEnts(dt, dtRaw);
     G.updateProjs(dt, dtRaw);
     G.updateWaveState(dtRaw);
-    if (Math.random() < dt * 0.5) { /* idle ambience */ }
+    G.updateDailyHazards(dtRaw);
+  };
+
+  G.updateDailyHazards = function (dt) {
+    const run = G.run;
+    if (!run || !run.daily || !run.daily.mods.includes('fire')) return;
+    run.fireT = (run.fireT == null ? 6.5 : run.fireT - dt);
+    if (run.fireT <= 0) {
+      run.fireT = 9;
+      const p = G.player;
+      G.firePits = G.firePits || [];
+      G.firePits.push({ x: p.x, y: p.y, t: 0, warn: 1.15, burn: 2.2, r: 72 });
+    }
+    if (G.firePits) {
+      for (let i = G.firePits.length - 1; i >= 0; i--) {
+        const f = G.firePits[i];
+        f.t += dt;
+        const burning = f.t > f.warn;
+        if (burning && Math.random() < dt * 22) G.spark(f.x + rnd(-f.r, f.r) * 0.8, f.y + rnd(-20, 10), 1, '#FF7A2F', 90);
+        if (burning) {
+          const p = G.player;
+          if (p && Math.hypot(p.x - f.x, p.y - f.y) < f.r) G.burnPlayer(10 * dt);
+          for (const e of G.ents) {
+            if (e.dead || e.kind === 'player') continue;
+            if (Math.hypot(e.x - f.x, e.y - f.y) < f.r) {
+              e.hp -= 11 * dt;
+              if (e.hp <= 0) G.killEnemy(e);
+            }
+          }
+        }
+        if (f.t > f.warn + f.burn) G.firePits.splice(i, 1);
+      }
+    }
   };
 
   G.updateCam = function (dt) {
@@ -2627,6 +2667,41 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     ctx.fillStyle = a.tint;
     ctx.fillRect(0, 0, G_.W, G_.H);
     ctx.restore();
+    // daily fire pits
+    if (G_.firePits) {
+      G_.firePits.forEach((f) => {
+        const burning = f.t > f.warn;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        if (!burning) {
+          const k = Math.min(1, f.t / f.warn);
+          ctx.fillStyle = 'rgba(255,90,40,0.14)';
+          ctx.fill();
+          ctx.strokeStyle = '#FF7A2F'; ctx.lineWidth = 3; ctx.setLineDash([12, 9]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 5; ctx.stroke();
+        } else {
+          const fade = Math.min(1, (f.warn + f.burn - f.t) / 0.5);
+          ctx.globalAlpha = 0.85 * fade;
+          const grd = ctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r);
+          grd.addColorStop(0, '#FFF1A8'); grd.addColorStop(0.45, '#FF9A2F'); grd.addColorStop(0.8, 'rgba(230,60,20,0.75)'); grd.addColorStop(1, 'rgba(160,30,10,0)');
+          ctx.fillStyle = grd; ctx.fill();
+          ctx.globalAlpha = 0.95 * fade;
+          for (let i = 0; i < 9; i++) {
+            const a = G_.time * 3 + i * 1.7;
+            const fx = f.x + Math.cos(a) * f.r * 0.55;
+            const fy = f.y + Math.sin(a * 1.3) * f.r * 0.36;
+            const hgt = 16 + Math.sin(a * 2.3) * 7;
+            ctx.beginPath();
+            ctx.ellipse(fx, fy - hgt * 0.55, 7, hgt, Math.sin(a) * 0.2, 0, Math.PI * 2);
+            ctx.fillStyle = i % 3 === 0 ? '#FFF1A8' : (i % 3 === 1 ? '#FFC93C' : '#FF6A2F');
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(20,20,24,0.5)'; ctx.lineWidth = 1.6; ctx.stroke();
+          }
+        }
+        ctx.restore();
+      });
+    }
     // painted fight ring decal
     const R0 = Math.min(G_.W, G_.H) * 0.3;
     ctx.save();
@@ -3316,6 +3391,10 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     } else {
       btn.classList.add('hidden');
     }
+    const dk = CR.G.todayKey();
+    const dBest = (m.best.daily || {})[dk] || 0;
+    const dbtn = document.querySelector('[data-act="daily"]');
+    if (dbtn) dbtn.textContent = dBest ? '오늘의 시합 · 최고 ' + dBest : '오늘의 시합';
     $('[data-act="sound"]').textContent = '소리 ' + (CR.G.meta.settings.sound ? '켜짐' : '꺼짐');
     const cleared = Object.values(m.arenaClear).filter(Boolean).length;
     if (!$('#titleProg')) {
@@ -3494,6 +3573,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       '<div class="rRow"><span>시간</span><b>' + mins + ':' + String(secs).padStart(2, '0') + '</b></div>' +
       '<div class="rRow"><span>획득 코인</span><b>' + (win ? run.coins : Math.floor(run.coins * 0.7)) + (win ? '' : ' (70%)') + '</b></div>' +
       '<div class="rRow"><span>저스트 회피</span><b>' + (G.player ? G.player.justCount : 0) + '</b></div>' +
+      (run.daily ? '<div class="rRow"><span>오늘의 최고</span><b>' + ((G.meta.best.daily || {})[run.daily.key] || 0) + ' 웨이브</b></div>' : '') +
       (run.skills.length ? '<div class="rSkills">' + Object.keys(counts).map((id) => '<span>' + esc(D.SKILL_BY[id].name) + (counts[id] > 1 ? ' ×' + counts[id] : '') + '</span>').join('') + '</div>' : '');
     const btns = [];
     if (canNext) btns.push('<button class="btn big primary" data-act="nextarena">다음 아레나 — ' + esc(D.ARENAS[nextArena].name) + '</button>');

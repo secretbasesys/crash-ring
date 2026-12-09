@@ -134,7 +134,7 @@
       skills: [], endless: arenaIdx === 3, daily: opts.daily || null,
       startT: Date.now(), cards: 0, bossActive: false, cleared: false, spawnQueue: [], bossSpawned: false
     };
-    G.ents = []; G.projs = []; G.fx = []; G.pops = [];
+    G.ents = []; G.projs = []; G.fx = []; G.pops = []; G.firePits = [];
     G.time = 0; G.timeScale = 1; G.hitstop = 0; G.slowmo = 0; G.paused = false;
     const c = G.charById(charId);
     const sp = G.spawnPoint(true);
@@ -732,6 +732,14 @@
     }
   };
 
+  G.burnPlayer = function (dmg) {
+    const p = G.player;
+    if (!p || p.hp <= 0) return;
+    p.hp -= dmg * p.takeMul;
+    p.hurtT = Math.max(p.hurtT, 0.1);
+    if (p.hp <= 0) G.endRun(false);
+  };
+
   G.damagePlayer = function (dmg, fromX, fromY) {
     const p = G.player;
     if (!p || p.hp <= 0 || p.iframe > 0) return;
@@ -781,7 +789,39 @@
     G.updateEnts(dt, dtRaw);
     G.updateProjs(dt, dtRaw);
     G.updateWaveState(dtRaw);
-    if (Math.random() < dt * 0.5) { /* idle ambience */ }
+    G.updateDailyHazards(dtRaw);
+  };
+
+  G.updateDailyHazards = function (dt) {
+    const run = G.run;
+    if (!run || !run.daily || !run.daily.mods.includes('fire')) return;
+    run.fireT = (run.fireT == null ? 6.5 : run.fireT - dt);
+    if (run.fireT <= 0) {
+      run.fireT = 9;
+      const p = G.player;
+      G.firePits = G.firePits || [];
+      G.firePits.push({ x: p.x, y: p.y, t: 0, warn: 1.15, burn: 2.2, r: 72 });
+    }
+    if (G.firePits) {
+      for (let i = G.firePits.length - 1; i >= 0; i--) {
+        const f = G.firePits[i];
+        f.t += dt;
+        const burning = f.t > f.warn;
+        if (burning && Math.random() < dt * 22) G.spark(f.x + rnd(-f.r, f.r) * 0.8, f.y + rnd(-20, 10), 1, '#FF7A2F', 90);
+        if (burning) {
+          const p = G.player;
+          if (p && Math.hypot(p.x - f.x, p.y - f.y) < f.r) G.burnPlayer(10 * dt);
+          for (const e of G.ents) {
+            if (e.dead || e.kind === 'player') continue;
+            if (Math.hypot(e.x - f.x, e.y - f.y) < f.r) {
+              e.hp -= 11 * dt;
+              if (e.hp <= 0) G.killEnemy(e);
+            }
+          }
+        }
+        if (f.t > f.warn + f.burn) G.firePits.splice(i, 1);
+      }
+    }
   };
 
   G.updateCam = function (dt) {

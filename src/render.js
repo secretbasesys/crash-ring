@@ -84,6 +84,41 @@
     ctx.fillStyle = a.tint;
     ctx.fillRect(0, 0, G_.W, G_.H);
     ctx.restore();
+    // daily fire pits
+    if (G_.firePits) {
+      G_.firePits.forEach((f) => {
+        const burning = f.t > f.warn;
+        ctx.save();
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        if (!burning) {
+          const k = Math.min(1, f.t / f.warn);
+          ctx.fillStyle = 'rgba(255,90,40,0.14)';
+          ctx.fill();
+          ctx.strokeStyle = '#FF7A2F'; ctx.lineWidth = 3; ctx.setLineDash([12, 9]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(f.x, f.y, f.r * k, 0, Math.PI * 2);
+          ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 5; ctx.stroke();
+        } else {
+          const fade = Math.min(1, (f.warn + f.burn - f.t) / 0.5);
+          ctx.globalAlpha = 0.85 * fade;
+          const grd = ctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r);
+          grd.addColorStop(0, '#FFF1A8'); grd.addColorStop(0.45, '#FF9A2F'); grd.addColorStop(0.8, 'rgba(230,60,20,0.75)'); grd.addColorStop(1, 'rgba(160,30,10,0)');
+          ctx.fillStyle = grd; ctx.fill();
+          ctx.globalAlpha = 0.95 * fade;
+          for (let i = 0; i < 9; i++) {
+            const a = G_.time * 3 + i * 1.7;
+            const fx = f.x + Math.cos(a) * f.r * 0.55;
+            const fy = f.y + Math.sin(a * 1.3) * f.r * 0.36;
+            const hgt = 16 + Math.sin(a * 2.3) * 7;
+            ctx.beginPath();
+            ctx.ellipse(fx, fy - hgt * 0.55, 7, hgt, Math.sin(a) * 0.2, 0, Math.PI * 2);
+            ctx.fillStyle = i % 3 === 0 ? '#FFF1A8' : (i % 3 === 1 ? '#FFC93C' : '#FF6A2F');
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(20,20,24,0.5)'; ctx.lineWidth = 1.6; ctx.stroke();
+          }
+        }
+        ctx.restore();
+      });
+    }
     // painted fight ring decal
     const R0 = Math.min(G_.W, G_.H) * 0.3;
     ctx.save();

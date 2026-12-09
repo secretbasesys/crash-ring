@@ -64,6 +64,10 @@
     } else {
       btn.classList.add('hidden');
     }
+    const dk = CR.G.todayKey();
+    const dBest = (m.best.daily || {})[dk] || 0;
+    const dbtn = document.querySelector('[data-act="daily"]');
+    if (dbtn) dbtn.textContent = dBest ? '오늘의 시합 · 최고 ' + dBest : '오늘의 시합';
     $('[data-act="sound"]').textContent = '소리 ' + (CR.G.meta.settings.sound ? '켜짐' : '꺼짐');
     const cleared = Object.values(m.arenaClear).filter(Boolean).length;
     if (!$('#titleProg')) {
@@ -242,6 +246,7 @@
       '<div class="rRow"><span>시간</span><b>' + mins + ':' + String(secs).padStart(2, '0') + '</b></div>' +
       '<div class="rRow"><span>획득 코인</span><b>' + (win ? run.coins : Math.floor(run.coins * 0.7)) + (win ? '' : ' (70%)') + '</b></div>' +
       '<div class="rRow"><span>저스트 회피</span><b>' + (G.player ? G.player.justCount : 0) + '</b></div>' +
+      (run.daily ? '<div class="rRow"><span>오늘의 최고</span><b>' + ((G.meta.best.daily || {})[run.daily.key] || 0) + ' 웨이브</b></div>' : '') +
       (run.skills.length ? '<div class="rSkills">' + Object.keys(counts).map((id) => '<span>' + esc(D.SKILL_BY[id].name) + (counts[id] > 1 ? ' ×' + counts[id] : '') + '</span>').join('') + '</div>' : '');
     const btns = [];
     if (canNext) btns.push('<button class="btn big primary" data-act="nextarena">다음 아레나 — ' + esc(D.ARENAS[nextArena].name) + '</button>');
