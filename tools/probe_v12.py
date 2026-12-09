@@ -176,6 +176,22 @@ with sync_playwright() as p:
     pg.wait_for_timeout(150)
     pg.screenshot(path=f"{SHOTS}/v12_dock_crane.png")
 
+    # ---------- applied toast during a boss fight covers nothing ----------
+    pg.evaluate("""()=>{ const G=CR.G; CR_QA.start('blaze',2); const p=G.player; p.x=G.W/2; p.y=G.H*0.6; G.cam.x=p.x; G.cam.y=p.y;
+      G.ents.length=0; G.run.spawnQueue=[]; G.run.isBossWave=true; G.run.bossActive=true; const e=G.spawnBoss('queen'); G.run.isBossWave=true;
+      e.x=p.x-60; e.y=p.y-240; e.st='idle'; e.cd=999; G.banner=null; G.run.cleared=true;
+      for(let i=0;i<30;i++) G.update(1/60); CR.R.frame(); CR.UI.toast('적용 — 거대 주먹','사거리 +26 · 2중첩'); }""")
+    pg.wait_for_timeout(800)
+    st = pg.evaluate(RECTS)
+    check("boss fight: apply toast shown", st["toastCount"] >= 1, st["toastCount"])
+    if st["toastCount"]:
+        t = st["toasts"][0]
+        check("boss fight: toast x boss 0", inter(pg, t, st["boss"]) == 0, inter(pg, t, st["boss"]))
+        check("boss fight: toast x player 0", inter(pg, t, st["player"]) == 0, inter(pg, t, st["player"]))
+        check("boss fight: toast x buttons 0", inter(pg, t, st["controls"]) == 0, inter(pg, t, st["controls"]))
+        check("boss fight: toast one line", t["h"] <= 34, t["h"])
+    pg.screenshot(path=f"{SHOTS}/v12_boss_toast.png")
+
     # ---------- every boss has a working phase 2 ----------
     for bid in ["jo", "rip", "queen", "crane", "king"]:
         r = pg.evaluate("""(bid)=>{ const G=CR.G;
@@ -248,6 +264,14 @@ with sync_playwright() as p:
         check(f"[{tag}] fps >= 50", f >= 50, f)
         ov = p2.evaluate("()=>({sw:document.documentElement.scrollWidth, ih:window.innerWidth})")
         check(f"[{tag}] no h-overflow", ov["sw"] <= ov["ih"] + 1, ov)
+        off = p2.evaluate("""()=>{ const G=CR.G; G.ents.length=0; G.run.spawnQueue=[]; G.run.cleared=true;
+          const p=G.player; p.x=G.W/2; p.y=G.H/2; G.cam.x=p.x; G.cam.y=p.y; const vr=G.viewRect();
+          [[vr.x-220, vr.y-150],[vr.x+vr.w+220, vr.y+vr.h+150],[vr.x+vr.w/2, vr.y-320]].forEach((c,i)=>{
+            ['runner','bomber','drone','thug'].forEach((t,j)=>{ const e=CR_QA.spawnAt(t, c[0]+j*12, c[1]+j*8); e.cd=0.1+j*0.1; }); });
+          G.qa.offscreenTele=0; G.qa.offscreenAttacks=0;
+          for(let i=0;i<240;i++) G.update(1/60);
+          return {tele:G.qa.offscreenTele, atk:G.qa.offscreenAttacks}; }""")
+        check(f"[{tag}] no off-screen telegraph/attack", off["tele"] == 0 and off["atk"] == 0, off)
         st = p2.evaluate(RECTS)
         check(f"[{tag}] ult button on screen", st["ult"] is not None and st["ult"]["b"] <= H + 1, st["ult"])
         check(f"[{tag}] ult clear of punch", inter(p2, st["ult"], st["punch"]) == 0, "")
