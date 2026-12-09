@@ -170,6 +170,16 @@
     bd.addEventListener('pointercancel', endDodge);
     bd.addEventListener('pointerleave', endDodge);
 
+    const bu = $('#btnUlt');
+    if (bu) {
+      bu.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        S.resume();
+        if (G.mode !== 'battle' || G.paused) return;
+        if (!G.castUlt()) S.play('deny');
+      });
+    }
+
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
       KEYS[k] = true;
@@ -178,6 +188,7 @@
       if (k === 'j' || k === ' ') { if (G.mode === 'battle' && !G.paused) G.startPunch(); }
       if (k === 'k' || k === 'shift') { if (G.mode === 'battle' && !G.paused) G.dodge(); }
       if (k === 'l') { if (G.mode === 'battle' && !G.paused) G.startHeavy(0.8); }
+      if (k === 'u') { if (G.mode === 'battle' && !G.paused) G.castUlt(); }
       if (k === 'p' || k === 'escape') { togglePause(); }
     });
     window.addEventListener('keyup', (e) => { KEYS[e.key.toLowerCase()] = false; });
@@ -216,6 +227,7 @@
       if (!act) return;
       S.resume();
       const [a, v] = act.split(':');
+      const parts = act.split(':');
       switch (a) {
         case 'newrun':
           UI.selChar = G.meta.unlocked.blaze ? (UI.selChar || 'blaze') : 'blaze';
@@ -241,7 +253,10 @@
           UI.show('battle'); break;
         case 'locked': S.play('deny'); break;
         case 'card':
-          G.chooseCard(v); UI.hideCards(); UI.show('battle'); break;
+          G.chooseCard(v);
+          if (G.mode === 'cards') CR.UI.showCards(G.pendingCards);
+          else { UI.hideCards(); UI.show('battle'); }
+          break;
         case 'resume': G.paused = false; UI.show('battle'); break;
         case 'pause': togglePause(); break;
         case 'quit':
@@ -256,12 +271,18 @@
         case 'nextarena': {
           const run = G.run;
           UI.show('battle');
-          G.startRun(run.charId, Math.min(2, run.arenaIdx + 1));
+          G.startRun(run.charId, Math.min(G.ENDLESS - 1, run.arenaIdx + 1));
           break;
         }
-        case 'endlessRetry': UI.show('battle'); G.startRun(G.run.charId, 3); break;
+        case 'endlessRetry': UI.show('battle'); G.startRun(G.run.charId, G.ENDLESS); break;
         case 'title': G.paused = false; G.clearRun(); UI.show('title'); G.mode = 'title'; S.music('title'); break;
         case 'gym': UI.show('gym'); G.mode = 'gym'; break;
+        case 'train': UI.show('train'); G.mode = 'train'; break;
+        case 'trainpick': UI.trainChar = v; UI.renderTrain(); break;
+        case 'tstat':
+          if (G.buyTrain(parts[1], parts[2])) { UI.renderTrain(); UI.toast('단련 완료', CR.D.CHARS.find((c) => c.id === parts[1]).name + ' · ' + CR.D.TRAIN.find((t) => t.id === parts[2]).name); }
+          else S.play('deny');
+          break;
         case 'codex': UI.show('codex'); G.mode = 'codex'; break;
         case 'tab': UI.codexTab = v; UI.renderCodex(); break;
         case 'codexinfo': UI.codexInfo(v); break;
@@ -309,6 +330,7 @@
       if (G.mode === 'result') break;
       const p = G.player;
       if (!p || p.hp <= 0) break;
+      if (p.ult >= 100) G.castUlt();
       let best = null, bd = 1e9;
       for (const e of G.ents) {
         if (e.dead) continue;
@@ -368,6 +390,9 @@
         enemies: G.aliveEnemies(), ents: G.ents.length, skills: G.run ? G.run.skills.slice() : [],
         coins: G.run ? G.run.coins : 0, kills: G.run ? G.run.kills : 0, shake: +G.cam.shake.toFixed(2),
         combo: p ? p.comboCount : 0, arena: G.run ? G.run.arenaIdx : null, endless: G.run ? !!G.run.endless : false,
+        ult: p ? +(p.ult || 0).toFixed(1) : null, evos: G.run ? (G.run.evos || 0) : 0, tp: G.meta.tp || 0,
+        look: p ? p.look.title : null, spot: p ? !!p.spot : false, gim: G.run && G.run.gim ? G.run.gim.phase : null,
+        pads: G.run && G.run.pads ? G.run.pads.length : 0, taken: G.run ? +(G.run.taken || 0).toFixed(1) : 0,
         offscreenTele: G.qa.offscreenTele, offscreenAttacks: G.qa.offscreenAttacks,
         banner: G.banner ? G.banner.text : null, char: p ? p.char.id : null,
         porder: G.ents.filter((e) => !e.dead).map((e) => ({ t: e.type, x: Math.round(e.x), y: Math.round(e.y), hp: Math.round(e.hp), st: e.st, tel: !!e.tel }))
@@ -410,7 +435,15 @@
     step(n, dt) { for (let i = 0; i < (n || 1); i++) G.update(dt || 0.016); },
     view() { return { cam: G.cam, W: G.W, H: G.H, view: G.view, vr: G.viewRect() }; },
     cards() { return G.pendingCards ? G.pendingCards.map((s) => s.id) : []; },
-    choose(id) { G.chooseCard(id); UI.show('battle'); },
+    choose(id) { G.chooseCard(id); if (G.mode === 'cards') UI.showCards(G.pendingCards); else UI.show('battle'); },
+    ult() { return G.castUlt(); },
+    ultFill(v) { if (G.player) G.player.ult = v == null ? 100 : v; },
+    look(id) { return G.lookFor(id || (G.player && G.player.char.id) || 'blaze'); },
+    addTp(n) { G.meta.tp += (n == null ? 20 : n); G.saveMeta(); },
+    train(id, stat, n) { for (let i = 0; i < (n || 1); i++) G.buyTrain(id || 'blaze', stat || 'hp'); UI.renderTrain(); },
+    bossPhase() { const b = G.ents.find((e) => e.kind === 'boss' && !e.dead); return b ? b.phase : 0; },
+    setBossHp(f) { const b = G.ents.find((e) => e.kind === 'boss' && !e.dead); if (b) b.hp = b.maxHp * f; },
+    evolve(id) { G.run.skills.push(id, id, id); G.recalc(false); UI.syncHud(); },
     fxCount() { return G.fx.length; },
     player() { const p = G.player; return p ? { x: p.x, y: p.y, hp: p.hp, st: p.st, dashCd: p.dashCd, just: p.justCount, critNext: p.critNext, atk: !!p.atk } : null; }
   };

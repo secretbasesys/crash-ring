@@ -16,11 +16,11 @@ with sync_playwright() as p:
     pg.goto(URL); pg.wait_for_timeout(900)
     for gym in (0, 3):
         for ch in ('blaze', 'volt', 'tank'):
-            for ar in (0, 1, 2):
+            for ar in (0, 1, 2, 3, 4):
                 r = pg.evaluate("([ch,ar,gym])=>CR_QA.bot(ch,ar,320,gym)", [ch, ar, gym])
                 rows.append(r)
                 print(json.dumps(r, ensure_ascii=False), flush=True)
-    r = pg.evaluate("()=>CR_QA.bot('blaze',3,320,3)")
+    r = pg.evaluate("()=>CR_QA.bot('blaze',5,320,3)")
     rows.append(r); print(json.dumps(r, ensure_ascii=False), flush=True)
     print("errors:", errs[:4])
     b.close()

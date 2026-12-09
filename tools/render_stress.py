@@ -50,8 +50,8 @@ with sync_playwright() as p:
     pg.wait_for_timeout(900)
 
     chars = ['blaze', 'volt', 'tank']
-    arenas = [0, 1, 2]
-    bosses = ['jo', 'rip', 'king']
+    arenas = [0, 1, 2, 3, 4]
+    bosses = ['jo', 'rip', 'queen', 'crane', 'king']
     n = 0
     for ch, ar, bo in itertools.product(chars, arenas, bosses):
         sk = random.choice(SKILL_SETS)
@@ -78,7 +78,7 @@ with sync_playwright() as p:
         n += 1
 
     # skills all at once + endless
-    pg.evaluate("()=>{ CR_QA.start('tank',3); }")
+    pg.evaluate("()=>{ CR_QA.start('tank',5); }")
     pg.wait_for_timeout(300)
     pg.evaluate("""()=>{ CR.D.SKILLS.forEach(s=>{ for(let i=0;i<s.max;i++) CR_QA.give(s.id); }); }""")
     pg.evaluate("""()=>{

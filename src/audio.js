@@ -84,7 +84,12 @@
     roar: (t) => { const o = osc('sawtooth', 120, t, 0.7, 0.3); o.frequency.exponentialRampToValueAtTime(60, t + 0.65); noise(t, 0.6, 0.22, 'lowpass', null, 0.7); },
     ui: (t) => { osc('square', 660, t, 0.05, 0.1); },
     deny: (t) => { osc('square', 180, t, 0.12, 0.16); osc('square', 130, t + 0.08, 0.14, 0.14); },
-    swish: (t) => { noise(t, 0.14, 0.14, 'highpass', null, 0.9); }
+    swish: (t) => { noise(t, 0.14, 0.14, 'highpass', null, 0.9); },
+    ult: (t) => {
+      osc('sawtooth', 90, t, 0.5, 0.32); osc('square', 180, t + 0.06, 0.4, 0.2);
+      osc('triangle', 720, t + 0.12, 0.5, 0.16); osc('sine', 1080, t + 0.2, 0.6, 0.12);
+      noise(t, 0.5, 0.3, 'lowpass', null, 0.5);
+    }
   };
 
   S.play = function (name) {

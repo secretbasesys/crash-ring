@@ -17,10 +17,10 @@
   UI.selChar = 'blaze';
   UI.codexTab = '파이터';
 
-  const SCREENS = ['scrTitle', 'scrSelect', 'scrMap', 'scrCards', 'scrPause', 'scrResult', 'scrGym', 'scrCodex'];
+  const SCREENS = ['scrTitle', 'scrSelect', 'scrMap', 'scrCards', 'scrPause', 'scrResult', 'scrGym', 'scrTrain', 'scrCodex'];
 
   UI.show = function (name) {
-    const map = { title: 'scrTitle', select: 'scrSelect', map: 'scrMap', cards: 'scrCards', pause: 'scrPause', result: 'scrResult', gym: 'scrGym', codex: 'scrCodex' };
+    const map = { title: 'scrTitle', select: 'scrSelect', map: 'scrMap', cards: 'scrCards', pause: 'scrPause', result: 'scrResult', gym: 'scrGym', train: 'scrTrain', codex: 'scrCodex' };
     SCREENS.forEach((id) => $('#' + id).classList.add('hidden'));
     const id = map[name];
     if (id) $('#' + id).classList.remove('hidden');
@@ -41,6 +41,7 @@
     if (name === 'select') UI.renderSelect();
     if (name === 'map') UI.renderMap();
     if (name === 'gym') UI.renderGym();
+    if (name === 'train') UI.renderTrain();
     if (name === 'codex') UI.renderCodex();
     if (name === 'pause') UI.renderPause();
   };
@@ -120,11 +121,14 @@
     const m = CR.G.meta;
     $('#titleCoins').textContent = '$ ' + m.coins.toLocaleString();
     $('#titleAch').textContent = '업적 ' + m.ach.length + '/' + D.ACHIEVEMENTS.length;
+    const tpEl = $('#titleTp');
+    if (tpEl) tpEl.textContent = 'TP ' + (m.tp || 0);
     const save = CR.G.loadRun();
     const btn = $('#btnContinue');
     if (save) {
       btn.classList.remove('hidden');
-      btn.textContent = '이어서 · ' + (save.endless ? '무한 ' + (save.wave + 1) + '웨이브' : (D.ARENAS[save.arena] ? D.ARENAS[save.arena].name : '') + ' ' + (save.wave + 1) + '웨이브');
+      const an = save.arenaId ? (D.ARENAS.find((a) => a.id === save.arenaId) || {}).name : (D.ARENAS[save.arena] || {}).name;
+      btn.textContent = '이어서 · ' + (save.endless ? '무한 ' + (save.wave + 1) + '웨이브' : (an || '') + ' ' + (save.wave + 1) + '웨이브');
     } else {
       btn.classList.add('hidden');
     }
@@ -133,14 +137,14 @@
     const dbtn = document.querySelector('[data-act="daily"]');
     if (dbtn) dbtn.textContent = dBest ? '오늘의 시합 · 최고 ' + dBest : '오늘의 시합';
     $('[data-act="sound"]').textContent = '소리 ' + (CR.G.meta.settings.sound ? '켜짐' : '꺼짐');
-    const cleared = Object.values(m.arenaClear).filter(Boolean).length;
+    const cleared = D.ARENAS.filter((a) => m.arenaClear[a.id]).length;
     if (!$('#titleProg')) {
       const d = document.createElement('div');
       d.id = 'titleProg';
       d.style.cssText = 'font-size:10px;color:#FFD23F;margin-left:auto';
       $('.titleFoot').appendChild(d);
     }
-    $('#titleProg').textContent = '아레나 ' + cleared + '/3';
+    $('#titleProg').textContent = '아레나 ' + cleared + '/' + D.ARENAS.length;
     const ver = $('#titleVer');
     if (ver) ver.textContent = 'v' + D.VERSION;
   };
@@ -159,7 +163,9 @@
         '<div class="charName">' + esc(c.name) + '<small>' + esc(c.en) + '</small></div>' +
         '<div class="charTag">' + esc(c.tag) + '</div>' +
         '<div class="charBlurb">' + esc(c.blurb) + '</div>' +
-        '<div class="statRow"><span>체력 ' + c.hp + '</span><span>속도 ' + c.speed + '</span><span>주먹 ' + c.dmg[2] + '</span><span>치명 ' + Math.round(c.crit * 100) + '%</span></div>' +
+        '<div class="charSkill"><b>' + esc(c.passive.name) + '</b> ' + esc(c.passive.desc) + '</div>' +
+        '<div class="charSkill ult"><b>궁극 ' + esc(c.ult.name) + '</b> ' + esc(c.ult.desc) + '</div>' +
+        '<div class="statRow"><span>체력 ' + c.hp + '</span><span>속도 ' + c.speed + '</span><span>주먹 ' + c.dmg[2] + '</span><span>치명 ' + Math.round(c.crit * 100) + '%</span><span class="lookTag" style="border-color:' + CR.G.lookFor(c.id).aura + '">' + esc(CR.G.lookFor(c.id).title) + ' ' + CR.G.trainTotal(c.id) + '</span></div>' +
         '</div>' +
         (unlocked ? (sel ? '<div class="charPick">선택 ▸</div>' : '') : '<div class="lockTag">' + esc(need) + ' 필요</div>') +
         '</div>';
@@ -171,14 +177,12 @@
     const m = CR.G.meta;
     const box = $('#arenaList');
     let html = '';
-    const arenaLocked = (i) => {
-      if (i === 1) return !m.arenaClear.alley;
-      if (i === 2) return !m.arenaClear.roof;
-      return false;
-    };
+    const prevCleared = (i) => i === 0 || !!m.arenaClear[D.ARENAS[i - 1].id];
+    const arenaLocked = (i) => !(prevCleared(i) || m.arenaClear[D.ARENAS[i].id]);
     D.ARENAS.forEach((a, i) => {
       const locked = arenaLocked(i);
       const cleared = m.arenaClear[a.id];
+      const gim = a.gimmick === 'spotlight' ? '스포트라이트' : (a.gimmick === 'crane' ? '크레인 낙하' : '');
       html += '<div class="arenaCard' + (locked ? ' locked' : '') + '" data-act="' + (locked ? 'locked' : 'arena:' + i) + '">' +
         '<img src="' + src(a.vista || a.bg) + '" alt="">' +
         '<div class="acIn">' +
@@ -186,16 +190,17 @@
         '<div class="acName">' + esc(a.name) + '</div>' +
         '<div class="acSub">' + esc(a.sub) + '</div>' +
         '<div class="acFoot"><b>보스 ' + esc(D.BOSSES[a.boss].name) + '</b><span>' + (a.waves + 1) + ' 웨이브</span>' +
-        (cleared ? '<span style="color:#6EE7A0">클리어</span>' : '') + (locked ? '<span>' + (i === 1 ? '뒷골목 클리어 필요' : '옥상 클리어 필요') + '</span>' : '') +
+        (gim ? '<span class="acGim">' + gim + '</span>' : '') +
+        (cleared ? '<span style="color:#6EE7A0">클리어</span>' : '') + (locked ? '<span>' + esc(D.ARENAS[i - 1].name) + ' 클리어 필요</span>' : '') +
         '</div></div>' +
         (!locked ? '<div class="acGo">입장 ▸</div>' : '') +
         '</div>';
     });
     const eOpen = m.endlessOpen;
-    html += '<div class="arenaCard' + (eOpen ? '' : ' locked') + '" data-act="' + (eOpen ? 'arena:3' : 'locked') + '">' +
+    html += '<div class="arenaCard' + (eOpen ? '' : ' locked') + '" data-act="' + (eOpen ? 'arena:' + D.ARENAS.length : 'locked') + '">' +
       '<img src="' + src('vista_ring') + '" alt="" style="filter:hue-rotate(230deg) brightness(.55)">' +
       '<div class="acIn"><div class="acEn">ENDLESS</div><div class="acName">무한 아레나</div>' +
-      '<div class="acSub">' + (eOpen ? '끝없이 밀려오는 웨이브. 5웨이브마다 보스.' : '세 아레나를 모두 클리어하면 열린다.') + '</div>' +
+      '<div class="acSub">' + (eOpen ? '다섯 아레나가 한 웨이브씩 번갈아 돌아온다. 5웨이브마다 보스.' : '다섯 아레나를 모두 클리어하면 열린다.') + '</div>' +
       '<div class="acFoot"><b>최고 ' + (m.best.endless || 0) + ' 웨이브</b></div></div>' +
       (eOpen ? '<div class="acGo">입장 ▸</div>' : '') + '</div>';
     box.innerHTML = html;
@@ -223,7 +228,9 @@
       row.dataset.sig = sig;
       row.innerHTML = ids.map((id) => {
         const s = D.SKILL_BY[id];
-        return '<div class="skillchip" title="' + esc(s.name) + '"><img src="' + src(s.icon) + '" alt=""><b>' + counts[id] + '</b></div>';
+        const lv = counts[id];
+        const evo = lv >= 3;
+        return '<div class="skillchip' + (evo ? ' evo' : '') + '" title="' + esc((evo ? s.evo : s.name) + ' Lv' + lv) + '"><img src="' + src(s.icon) + '" alt=""><b>' + (evo ? 'MAX' : lv) + '</b></div>';
       }).join('');
     }
     const dc = $('#dailyChips');
@@ -246,10 +253,19 @@
     const bbar = $('#bossBar');
     if (boss && run.isBossWave) {
       bbar.classList.remove('hidden');
-      $('#bossName').textContent = boss.def.name + ' · ' + boss.def.title;
+      $('#bossName').textContent = boss.def.name + ' · ' + (boss.phase === 2 ? '2페이즈' : boss.def.title);
       $('#bossFill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%';
-      bbar.classList.toggle('rage', !!boss.rage);
+      bbar.classList.toggle('rage', boss.phase === 2);
     } else if (bbar) bbar.classList.add('hidden');
+    // ultimate gauge on its own button
+    const ub = $('#btnUlt');
+    if (ub) {
+      const u = Math.max(0, Math.min(100, p.ult || 0));
+      ub.style.setProperty('--ult', (u * 3.6) + 'deg');
+      ub.classList.toggle('ready', u >= 100);
+      const lbl = ub.querySelector('.ultPct');
+      if (lbl) lbl.textContent = u >= 100 ? 'ULT' : String(Math.floor(u));
+    }
     const b = $('#btnPause');
     if (b) b.textContent = 'II';
   };
@@ -260,27 +276,20 @@
     const run = CR.G.run;
     $('#cardList').innerHTML = picks.map((s) => {
       const have = run.skills.filter((x) => x === s.id).length;
-      return '<button class="card" data-act="card:' + s.id + '" style="--cc:' + s.col + ';--ci:' + inkOn(s.col) + '">' +
+      const next = have + 1;
+      const evoNext = next >= 3;
+      return '<button class="card' + (evoNext ? ' evoNextCard' : '') + '" data-act="card:' + s.id + '" style="--cc:' + s.col + ';--ci:' + inkOn(s.col) + '">' +
         '<div class="ci"><img src="' + src(s.icon) + '" alt=""></div>' +
         '<div class="cm">' +
-        '<div class="cn">' + esc(s.name) + '<i>' + (have ? have + ' → ' + (have + 1) : 'NEW') + '</i></div>' +
+        '<div class="cn">' + esc(s.name) + '<i>' + (have ? have + ' → ' + next : 'NEW') + '</i>' + (evoNext ? '<em>진화</em>' : '') + '</div>' +
         '<div class="cl">' + esc(s.line) + '</div>' +
-        '<div class="cv">' + esc(s.cur) + '</div>' +
+        '<div class="cv">' + esc(evoNext ? s.evoTxt : s.cur) + '</div>' +
+        (evoNext ? '<div class="evoNext">다음 형태 — ' + esc(s.evo) + '</div>' : '') +
         '</div></button>';
     }).join('');
-    $('#cardFoot').textContent = '보유 스킬 ' + run.skills.length + '개 · 고르면 바로 주먹에 적용된다';
+    $('#cardFoot').textContent = '보유 스킬 ' + run.skills.length + '개 · 고르면 바로 주먹에 적용된다' + (run.picksLeft > 1 ? ' · 이번 웨이브 카드 ' + run.picksLeft + '장' : '');
   };
   UI.hideCards = function () { $('#scrCards').classList.add('hidden'); };
-
-  let badgeTimer = 0;
-  UI.applyBadge = function (s) {
-    const el = $('#applyBadge');
-    el.innerHTML = '<img src="' + src(s.icon) + '" alt=""><div><b>적용</b><span>' + esc(s.name) + '</span></div>';
-    el.style.borderColor = s.col || '#141418';
-    el.classList.remove('hidden');
-    clearTimeout(badgeTimer);
-    badgeTimer = setTimeout(() => el.classList.add('hidden'), 1600);
-  };
 
   /* ---------- pause ---------- */
   UI.renderPause = function () {
@@ -304,16 +313,24 @@
     (run.skills || []).forEach((s) => { counts[s] = (counts[s] || 0) + 1; });
     const mins = Math.floor(G.time / 60), secs = Math.floor(G.time % 60);
     const nextArena = run.endless ? -1 : run.arenaIdx + 1;
-    const canNext = win && !run.endless && nextArena < 3;
+    const canNext = win && !run.endless && nextArena < G.ENDLESS;
+    const look = G.lookFor(run.charId);
     $('#resultBody').innerHTML =
       '<div class="rRow"><span>아레나</span><b>' + esc(run.endless ? '무한 아레나' : G.arena().name) + '</b></div>' +
       '<div class="rRow"><span>' + (run.endless ? '도달 웨이브' : '진행') + '</span><b>' + (run.waveIdx + 1) + (run.endless ? ' 웨이브' : ' / ' + (G.arena().waves + 1)) + '</b></div>' +
       '<div class="rRow"><span>처치</span><b>' + run.kills + '</b></div>' +
       '<div class="rRow"><span>시간</span><b>' + mins + ':' + String(secs).padStart(2, '0') + '</b></div>' +
       '<div class="rRow"><span>획득 코인</span><b>' + (win ? run.coins : Math.floor(run.coins * 0.7)) + (win ? '' : ' (70%)') + '</b></div>' +
+      '<div class="rRow"><span>훈련 포인트</span><b style="color:#B07BFF">+' + (run.tp || 0) + ' TP</b></div>' +
       '<div class="rRow"><span>저스트 회피</span><b>' + (G.player ? G.player.justCount : 0) + '</b></div>' +
+      '<div class="rRow"><span>진화</span><b>' + (run.evos || 0) + '회</b></div>' +
+      '<div class="rRow"><span>단련 외형</span><b style="color:' + look.aura + '">' + esc(look.title) + ' Lv.' + G.trainTotal(run.charId) + '</b></div>' +
       (run.daily ? '<div class="rRow"><span>오늘의 최고</span><b>' + ((G.meta.best.daily || {})[run.daily.key] || 0) + ' 웨이브</b></div>' : '') +
-      (run.skills.length ? '<div class="rSkills">' + Object.keys(counts).map((id) => '<span>' + esc(D.SKILL_BY[id].name) + (counts[id] > 1 ? ' ×' + counts[id] : '') + '</span>').join('') + '</div>' : '');
+      (run.skills.length ? '<div class="rSkills">' + Object.keys(counts).map((id) => {
+        const s = D.SKILL_BY[id];
+        const evo = counts[id] >= 3;
+        return '<span' + (evo ? ' class="evo"' : '') + '>' + esc(evo ? s.evo : s.name) + (!evo && counts[id] > 1 ? ' ×' + counts[id] : '') + '</span>';
+      }).join('') + '</div>' : '');
     const btns = [];
     if (canNext) btns.push('<button class="btn big primary" data-act="nextarena">다음 아레나 — ' + esc(D.ARENAS[nextArena].name) + '</button>');
     if (win && run.endless) btns.push('<button class="btn big primary" data-act="endlessRetry">무한 아레나 다시</button>');
@@ -341,10 +358,47 @@
     }).join('');
   };
 
+  /* ---------- permanent training (TP) ---------- */
+  UI.trainChar = 'blaze';
+  UI.renderTrain = function () {
+    const G = CR.G;
+    if (!G.meta.unlocked[UI.trainChar]) UI.trainChar = 'blaze';
+    $('#trainTp').textContent = (G.meta.tp || 0) + ' TP';
+    const tabs = D.CHARS.map((c) => {
+      const on = UI.trainChar === c.id;
+      return '<button class="tab' + (on ? ' on' : '') + '" data-act="trainpick:' + c.id + '" ' + (G.meta.unlocked[c.id] ? '' : 'disabled') + '>' + esc(c.name) + (G.meta.unlocked[c.id] ? '' : ' 🔒') + '</button>';
+    }).join('');
+    $('#trainTabs').innerHTML = tabs;
+    const c = G.charById(UI.trainChar);
+    const look = G.lookFor(c.id);
+    const total = G.trainTotal(c.id);
+    const nextLook = D.LOOKS.find((l) => l.lv > total);
+    $('#trainLook').innerHTML = '<span class="sw" style="background:' + look.glove + '"></span><span class="sw" style="background:' + look.trunks + '"></span><span class="sw" style="background:' + look.aura + '"></span>' +
+      '<b>' + esc(look.title) + ' Lv.' + total + '</b><span>' + (nextLook ? '다음 외형까지 ' + (nextLook.lv - total) + '</span>' : '최종 외형</span>') +
+      '<small>글러브·트렁크스 색과 오라가 링 위에서 바뀐다</small>';
+    $('#trainList').innerHTML = D.TRAIN.map((t) => {
+      const lv = G.trainFor(c.id)[t.id] || 0;
+      const max = lv >= t.max;
+      const cost = max ? 0 : t.cost[lv];
+      const afford = G.meta.tp >= cost;
+      return '<div class="gymRow">' +
+        '<div class="gi"><img src="' + src(t.icon) + '" alt=""></div>' +
+        '<div class="gm"><div class="gn">' + esc(t.name) + '<span>' + lv + ' / ' + t.max + '</span></div>' +
+        '<div class="gd">' + esc(t.step) + '</div>' +
+        '<div class="pips">' + Array.from({ length: t.max }).map((_, i) => '<i class="' + (i < lv ? 'on' : '') + '"></i>').join('') + '</div></div>' +
+        '<button class="gymBuy tp" ' + (max || !afford ? 'disabled' : '') + ' data-act="' + (max ? '' : 'tstat:' + c.id + ':' + t.id) + '">' + (max ? '완료' : cost + ' TP') + '</button>' +
+        '</div>';
+    }).join('');
+    $('#trainNow').innerHTML = '<div class="rRow"><span>기본 체력</span><b>' + (c.hp + (G.trainFor(c.id).hp || 0) * 7) + '</b></div>' +
+      '<div class="rRow"><span>공격력 보정</span><b>+' + Math.round((G.trainFor(c.id).dmg || 0) * 3) + '%</b></div>' +
+      '<div class="rRow"><span>이동·공속 보정</span><b>+' + Math.round((G.trainFor(c.id).spd || 0) * 2) + '%</b></div>';
+  };
+
   /* ---------- codex ---------- */
   UI.renderCodex = function () {
     const m = CR.G.meta;
-    const cats = ['파이터', '적', '보스', '스킬', '아레나'];
+    const cats = ['파이터', '적', '보스', '스킬', '진화', '아레나'];
+    if (!cats.includes(UI.codexTab)) UI.codexTab = '파이터';
     $('#codexTabs').innerHTML = cats.map((c) => '<button class="tab' + (UI.codexTab === c ? ' on' : '') + '" data-act="tab:' + c + '">' + c + '</button>').join('');
     $('#codexGrid').innerHTML = D.CODEX.filter((c) => c.cat === UI.codexTab).map((c) => {
       const known = m.codex.includes(c.id);

@@ -130,7 +130,7 @@ def run(pg, W, H, tag):
     pg.screenshot(path=f"{SHOTS}/e2e_{tag}_2select.png")
     pg.click('.charCard[data-act="pick:blaze"]')
     pg.wait_for_timeout(260)
-    check(f"[{tag}] 4 arenas listed", pg.eval_on_selector_all(".arenaCard", "els=>els.length") == 4)
+    check(f"[{tag}] 6 arenas listed", pg.eval_on_selector_all(".arenaCard", "els=>els.length") == 6)
     pg.screenshot(path=f"{SHOTS}/e2e_{tag}_3map.png")
     pg.click('.arenaCard[data-act="arena:0"]')
     pg.wait_for_timeout(700)
@@ -215,6 +215,13 @@ def run(pg, W, H, tag):
         pg.wait_for_timeout(600)
         st = pg.evaluate("()=>CR_QA.state()")
         check(f"[{tag}] card applied", ids[0] in st["skills"], st["skills"])
+        # v1.2: every wave pays two cards — take the bonus pick too
+        for _ in range(3):
+            if pg.evaluate("()=>CR.G.mode") != "cards":
+                break
+            pg.click("#cardList .card:first-child")
+            pg.wait_for_timeout(450)
+        st = pg.evaluate("()=>CR_QA.state()")
         check(f"[{tag}] next wave started", st["mode"] == "battle" and st["wave"] == 1, st["wave"])
         chips = pg.eval_on_selector_all("#skillRow .skillchip", "els=>els.length")
         check(f"[{tag}] hud skill chip shown", chips >= 1, chips)

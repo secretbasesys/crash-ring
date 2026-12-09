@@ -34,6 +34,7 @@
   <div id="joy" class="hidden"><div class="joyRing"></div><div class="joyKnob"></div></div>
 
   <div id="controls" class="hidden">
+    <button id="btnUlt" class="cbtn ult"><span class="cbt">★</span><span class="cbl">궁극</span><b class="ultPct">0</b></button>
     <button id="btnDodge" class="cbtn dodge"><span class="cbt">⚡</span><span class="cbl">회피</span><i class="cd" id="dodgeCd"></i></button>
     <button id="btnPunch" class="cbtn punch"><span class="cbt">👊</span><span class="cbl">타격</span><i class="chargeRing" id="chargeRing"></i></button>
   </div>
@@ -54,14 +55,18 @@
         <div class="btnRow">
           <button class="btn" data-act="daily">오늘의 시합</button>
           <button class="btn" data-act="gym">체육관</button>
+        </div>
+        <div class="btnRow">
+          <button class="btn" data-act="train">단련</button>
           <button class="btn" data-act="codex">도감</button>
         </div>
       </div>
       <div class="titleFoot">
         <span id="titleCoins">$ 0</span>
-        <span id="titleAch">업적 0/20</span>
+        <span id="titleTp">TP 0</span>
+        <span id="titleAch">업적 0/44</span>
         <button class="linkbtn" data-act="sound">소리 켜짐</button>
-        <span id="titleVer" class="titleVer">v1.1.0</span>
+        <span id="titleVer" class="titleVer">v1.2.0</span>
       </div>
     </div>
   </section>
@@ -105,8 +110,18 @@
 
   <section id="scrGym" class="screen sheet hidden">
     <div class="sheetHead"><h2>체육관</h2><span class="coinchip small"><span class="coinIcon">$</span><b id="gymCoins">0</b></span><button class="xbtn" data-act="title">✕</button></div>
-    <p class="sheetNote">여기서 산 훈련은 판이 끝나도 남는다.</p>
+    <p class="sheetNote">여기서 산 훈련은 판이 끝나도 남는다. 코인으로 산다.</p>
     <div class="gymList" id="gymList"></div>
+    <button class="btn big" data-act="train" style="margin-top:10px">훈련 포인트로 단련하기 →</button>
+  </section>
+
+  <section id="scrTrain" class="screen sheet hidden">
+    <div class="sheetHead"><h2>단련</h2><span class="coinchip small tp"><b id="trainTp">0 TP</b></span><button class="xbtn" data-act="title">✕</button></div>
+    <p class="sheetNote">판이 끝나면 훈련 포인트(TP)가 쌓인다. 파이터마다 영구히 남고, 쌓이면 글러브·트렁크스·오라가 바뀐다.</p>
+    <div class="tabs" id="trainTabs"></div>
+    <div class="trainLook" id="trainLook"></div>
+    <div class="gymList" id="trainList"></div>
+    <div class="pauseInfo" id="trainNow" style="margin-top:10px"></div>
   </section>
 
   <section id="scrCodex" class="screen sheet hidden">
@@ -117,7 +132,6 @@
     <div class="achList" id="achList"></div>
   </section>
 
-  <div id="applyBadge" class="applyBadge hidden"></div>
   <div id="toasts"></div>
   <div id="flash" class="flash"></div>
 </div>

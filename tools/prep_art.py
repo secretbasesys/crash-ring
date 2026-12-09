@@ -15,12 +15,14 @@ SPEC = {
     "blaze_port": 260, "volt_port": 260, "tank_port": 260,
     "e_thug": 300, "e_shield": 300, "e_runner": 280,
     "e_bomber": 290, "e_brute": 340, "e_drone": 250,
-    "boss_jo": 460, "boss_rip": 460, "boss_king": 500,
-    "bg_alley": 0, "bg_roof": 0, "bg_ring": 0,
+    "boss_jo": 460, "boss_rip": 460, "boss_king": 500, "boss_queen": 470, "boss_crane": 520,
+    "bg_alley": 0, "bg_roof": 0, "bg_ring": 0, "bg_club": 0, "bg_dock": 0,
 }
 ICONS = ["ic_bolt", "ic_flame", "ic_giant", "ic_shock", "ic_blood", "ic_clone",
          "ic_frost", "ic_iron", "ic_frenzy", "ic_focus", "ic_regen", "ic_magnet",
-         "ic_blast", "ic_time", "ic_aura", "ic_spin"]
+         "ic_blast", "ic_time", "ic_aura", "ic_spin",
+         "ic_quake", "ic_venom", "ic_thorns", "ic_static", "ic_comet", "ic_drum",
+         "ic_twin", "ic_hook", "ic_heat", "ic_bomb", "ic_mirror", "ic_wild"]
 
 
 def chroma(im):
@@ -92,7 +94,7 @@ def main():
         im = Image.open(src)
         if key.startswith("bg_") or key == "title":
             w, h = im.size
-            tw = 1024
+            tw = 640
             im = im.convert("RGB").resize((tw, int(h * tw / w)), Image.LANCZOS)
             q = 82
         else:

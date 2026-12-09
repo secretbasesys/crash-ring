@@ -86,6 +86,31 @@
     ctx.fillStyle = a.tint;
     ctx.fillRect(0, 0, G_.W, G_.H);
     ctx.restore();
+    // static pads left by the shock boots
+    if (G_.run && G_.run.pads && G_.run.pads.length) {
+      G_.run.pads.forEach((pd) => {
+        const k = Math.min(1, pd.t / pd.life);
+        ctx.save();
+        ctx.globalAlpha = 0.5 * (1 - k * 0.5);
+        const grd = ctx.createRadialGradient(pd.x, pd.y, 4, pd.x, pd.y, pd.r);
+        grd.addColorStop(0, 'rgba(140,240,255,0.55)');
+        grd.addColorStop(0.6, 'rgba(90,215,255,0.25)');
+        grd.addColorStop(1, 'rgba(40,120,255,0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath(); ctx.ellipse(pd.x, pd.y, pd.r, pd.r * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#8FE3FF'; ctx.lineWidth = 2.5;
+        ctx.setLineDash([8, 7]);
+        ctx.beginPath(); ctx.ellipse(pd.x, pd.y, pd.r, pd.r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        for (let i = 0; i < 3; i++) {
+          const a = G_.time * 4 + i * 2.1;
+          const ex = pd.x + Math.cos(a) * pd.r * 0.5, ey = pd.y + Math.sin(a * 1.3) * pd.r * 0.3;
+          ctx.strokeStyle = i % 2 ? '#FFFFFF' : '#5AD7FF'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ex, ey - 8); ctx.lineTo(ex + 5, ey - 2); ctx.lineTo(ex - 2, ey + 1); ctx.lineTo(ex + 4, ey + 8); ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
     // daily fire pits
     if (G_.firePits) {
       G_.firePits.forEach((f) => {
@@ -135,6 +160,66 @@
     ctx.beginPath(); ctx.arc(cx, cy, R0 + 14, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
     R.drawBarrier(a);
+  };
+
+  /* arena gimmicks: the club spotlight and the dock crane are drawn under everyone */
+  R.drawArenaGim = function () {
+    const G_ = G(), a = G_.arena();
+    const g = G_.run && G_.run.gim;
+    if (!g || G_.run.endless) return;
+    if (a.gimmick === 'spotlight' && g.phase > 0) {
+      const k = g.phase === 1 ? Math.min(1, g.t / 1.1) : 1;
+      ctx.save();
+      const grd = ctx.createRadialGradient(g.x, g.y, 10, g.x, g.y, 132);
+      grd.addColorStop(0, 'rgba(255,248,231,' + (0.30 * k) + ')');
+      grd.addColorStop(0.55, 'rgba(255,210,63,' + (0.16 * k) + ')');
+      grd.addColorStop(1, 'rgba(255,210,63,0)');
+      ctx.fillStyle = grd;
+      ctx.beginPath(); ctx.ellipse(g.x, g.y, 132, 96, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = g.phase === 1 ? '#FFD23F' : '#FFF8E7';
+      ctx.lineWidth = g.phase === 1 ? 4 : 6;
+      ctx.setLineDash(g.phase === 1 ? [16, 10] : []);
+      ctx.beginPath(); ctx.ellipse(g.x, g.y, 132, 96, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      if (g.phase === 2) {
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = '#FFF8E7';
+        ctx.beginPath();
+        ctx.moveTo(g.x - 60, g.y - 520); ctx.lineTo(g.x + 60, g.y - 520);
+        ctx.lineTo(g.x + 132, g.y); ctx.lineTo(g.x - 132, g.y);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = 0.9;
+        txt('SPOTLIGHT', g.x, g.y - 150, 13, '#FFD23F', 'center', INK, 3);
+      }
+      ctx.restore();
+    }
+    if (a.gimmick === 'crane' && g.phase === 1) {
+      const vr = G_.viewRect();
+      const top = vr.y - 40;
+      const k = g.phase === 1 ? Math.min(1, g.t / 1.15) : 0;
+      ctx.save();
+      if (g.phase === 1) {
+        ctx.strokeStyle = INK; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(g.x, top); ctx.lineTo(g.x, g.y - 26); ctx.stroke();
+        ctx.strokeStyle = '#B9C4D0'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(g.x, top); ctx.lineTo(g.x, g.y - 26); ctx.stroke();
+        ctx.save();
+        ctx.translate(g.x, g.y - 20);
+        ctx.fillStyle = '#8C96A0'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 13, Math.PI * 0.1, Math.PI * 1.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-16, -22); ctx.stroke();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, 92, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,90,40,0.16)'; ctx.fill();
+        ctx.strokeStyle = '#FF3B5C'; ctx.lineWidth = 4; ctx.setLineDash([12, 9]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, 92 * k, 0, Math.PI * 2);
+        ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 6; ctx.stroke();
+        txt('!', g.x, g.y - 116, 30, '#FF3B5C', 'center', INK, 6);
+      }
+      ctx.restore();
+    }
   };
 
   R.drawBarrier = function (a) {
@@ -258,20 +343,35 @@
       ctx.fillStyle = 'rgba(255,60,80,0.14)'; ctx.fill();
       ctx.strokeStyle = '#FF3B5C'; ctx.lineWidth = 3; ctx.setLineDash([10, 12]); ctx.stroke(); ctx.setLineDash([]);
     } else if (t.kind === 'bossSlam') {
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, t.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,90,40,0.16)'; ctx.fill();
-      ctx.strokeStyle = '#FF8A00'; ctx.lineWidth = 5; ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, t.r * k, 0, Math.PI * 2);
-      ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 7; ctx.stroke();
-      [-1, 1].forEach((s) => {
-        for (let i = 0; i < 3; i++) {
-          ctx.beginPath();
-          ctx.arc(e.x, e.y, t.r + 30 + i * 26, 0, Math.PI);
-          ctx.strokeStyle = 'rgba(255,210,63,' + (0.5 - i * 0.12) + ')';
-          ctx.lineWidth = 3; ctx.stroke();
+      const pts = t.pts && t.pts.length ? t.pts : [[e.x, e.y]];
+      pts.forEach((pt) => {
+        ctx.save();
+        if (t.hook) {
+          // a crane hook hangs on a cable right above the marked spot
+          const vr = G().viewRect();
+          ctx.strokeStyle = 'rgba(20,20,24,0.85)'; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(pt[0], vr.y - 30); ctx.lineTo(pt[0], pt[1] - 24); ctx.stroke();
+          ctx.strokeStyle = '#B9C4D0'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(pt[0], vr.y - 30); ctx.lineTo(pt[0], pt[1] - 24); ctx.stroke();
+          ctx.fillStyle = '#8C96A0'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(pt[0], pt[1] - 18, 12, 0, Math.PI * 1.6); ctx.stroke();
         }
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], t.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,90,40,0.16)'; ctx.fill();
+        ctx.strokeStyle = '#FF8A00'; ctx.lineWidth = 5; ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], t.r * k, 0, Math.PI * 2);
+        ctx.strokeStyle = '#FFD23F'; ctx.lineWidth = 7; ctx.stroke();
+        [-1, 1].forEach((s) => {
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.arc(pt[0], pt[1], t.r + 30 + i * 26, 0, Math.PI);
+            ctx.strokeStyle = 'rgba(255,210,63,' + (0.5 - i * 0.12) + ')';
+            ctx.lineWidth = 3; ctx.stroke();
+          }
+        });
+        ctx.restore();
       });
     }
     ctx.restore();
@@ -362,6 +462,58 @@
       flash: hurt > 0.2 ? 1 : 0, alpha: p.iframe > 0 && p.dashT > 0 ? 0.55 : 1,
       flip, rot: lean
     });
+    // training look: glove wraps, trunks stripe and the champion aura grow with 단련
+    const look = p.look || CR.D.LOOKS[0];
+    const lookLv = look.lv || 0;
+    if (lookLv > 0) {
+      ctx.save();
+      ctx.translate(p.x, p.y + bob);
+      if (flip) ctx.scale(-1, 1);
+      // trunks stripe across the waist
+      ctx.fillStyle = look.trunks;
+      ctx.strokeStyle = INK; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-13, -43); ctx.lineTo(13, -43); ctx.lineTo(11, -35); ctx.lineTo(-11, -35);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // buckle in the glove colour, so the belt reads as a trunks stripe
+      ctx.fillStyle = look.glove;
+      ctx.fillRect(-3.5, -42, 7, 6);
+      ctx.strokeRect(-3.5, -42, 7, 6);
+      // glove wraps on both fists (hand anchors come with each fighter)
+      (c.hands || [[-11, -53], [9, -53]]).forEach((pt) => {
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 6.4, 0, Math.PI * 2);
+        ctx.fillStyle = look.glove; ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = look.glove; ctx.lineWidth = 3.4; ctx.stroke();
+        ctx.strokeStyle = INK; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 8.4, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.restore();
+      if (lookLv >= 3) {
+        ctx.save();
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = look.aura; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, 36, 12, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      if (lookLv >= 6) {
+        ctx.save();
+        const pulse = 0.45 + 0.18 * Math.sin(G().time * 4);
+        ctx.globalAlpha = lookLv >= 12 ? pulse + 0.15 : pulse * 0.7;
+        ctx.strokeStyle = look.aura; ctx.lineWidth = lookLv >= 9 ? 5 : 3;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y - 50, 48, 62, 0, 0, Math.PI * 2); ctx.stroke();
+        if (lookLv >= 9) {
+          for (let i = 0; i < 4; i++) {
+            const a = G().time * 2 + i * 1.6;
+            ctx.fillStyle = i % 2 ? look.aura : '#FFF8E7';
+            ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * 40, p.y - 52 + Math.sin(a * 1.2) * 46, 3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
     // fist glow during attacks
     if (p.atk && p.atk.t < p.atk.windup + p.atk.active) {
       const a = p.atk, k = a.t < a.windup ? a.t / a.windup : 1;
@@ -466,6 +618,21 @@
     const hh = d.h * (dead ? k : 1);
     const slowTint = e.slow > 0;
     CR.A.spr(ctx, key, e.x, e.y + bob, hh, { flash: e.flash > 0 ? Math.min(1, e.flash * 7) : 0, flip: flip });
+    if (isBoss && e.phase === 2 && !dead) {
+      // phase two: the boss burns with a ring of energy
+      ctx.save();
+      const pl = 0.55 + 0.25 * Math.sin(G().time * 6);
+      ctx.globalAlpha = pl * 0.8;
+      ctx.strokeStyle = e.def.col || '#FF3B5C'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(e.x, e.y - d.h * 0.48, e.r * 1.5, d.h * 0.62, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = pl * 0.5;
+      for (let i = 0; i < 3; i++) {
+        const a = G().time * 3 + i * 2.1;
+        ctx.fillStyle = '#FF3B5C';
+        ctx.beginPath(); ctx.arc(e.x + Math.cos(a) * e.r * 1.6, e.y - d.h * 0.5 + Math.sin(a) * d.h * 0.55, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
     if (slowTint) {
       ctx.save();
       ctx.globalAlpha = 0.28;
@@ -622,6 +789,34 @@
         ctx.globalAlpha = (1 - k) * 0.35;
         ctx.strokeStyle = f.col; ctx.lineWidth = 18;
         ctx.strokeRect(6, 6, W - 12, H - 12);
+      } else if (f.k === 'crack') {
+        ctx.globalAlpha = 1 - k;
+        ctx.translate(f.x, f.y - 8);
+        ctx.rotate(f.ang);
+        const L = f.len;
+        ctx.strokeStyle = '#141418'; ctx.lineWidth = 10; ctx.lineJoin = 'round';
+        for (let s = -1; s <= 1; s += 2) {
+          ctx.beginPath();
+          for (let i = 0; i <= 6; i++) {
+            const xx = (i / 6) * L;
+            const yy = s * (f.w / 2) * Math.sin(i * 1.7 + 0.4) * (0.4 + 0.6 * Math.sin(i / 6 * Math.PI));
+            if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+          }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = f.col; ctx.lineWidth = 5;
+        for (let s = -1; s <= 1; s += 2) {
+          ctx.beginPath();
+          for (let i = 0; i <= 6; i++) {
+            const xx = (i / 6) * L;
+            const yy = s * (f.w / 2) * Math.sin(i * 1.7 + 0.4) * (0.4 + 0.6 * Math.sin(i / 6 * Math.PI));
+            if (i === 0) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = (1 - k) * 0.8;
+        ctx.fillStyle = '#FFD23F';
+        ctx.fillRect(0, -f.w / 2, 26, f.w);
       } else if (f.k === 'apply') {
         ctx.globalAlpha = 1 - k;
         ctx.strokeStyle = f.col; ctx.lineWidth = 6;
@@ -777,6 +972,7 @@
     }
     ctx.setTransform(sc, 0, 0, sc, W * dpr / 2 - G_.cam.x * sc + sx, H * dpr / 2 - G_.cam.y * sc + sy);
     R.drawGround();
+    R.drawArenaGim();
     // ground telegraph first
     G_.ents.forEach((e) => { if (!e.dead) R.drawTele(e); });
     const list = G_.ents.slice().sort((a, b) => a.y - b.y);
