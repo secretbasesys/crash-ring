@@ -19,9 +19,12 @@ with sync_playwright() as p:
       CR_QA.setHp(160);
     }""")
     pg.wait_for_timeout(700)
-    pg.evaluate("()=>CR_QA.bossNow('king')")
+    pg.evaluate("()=>CR_QA.bossNow('queen')")
     pg.wait_for_timeout(2400)
-    pg.evaluate("""()=>{ const G=CR.G; for(let i=0;i<3;i++){ G.startPunch(); CR.G.update(1/60); } }""")
+    pg.evaluate("""()=>{ const G=CR.G, p=G.player; const b=G.ents.find(e=>e.kind==='boss');
+      if (b) { b.x=p.x+118; b.y=p.y-38; b.st='idle'; b.cd=1.2; G.cam.x=p.x+40; G.cam.y=p.y-20; }
+      for(let i=0;i<20;i++) G.update(1/60);
+      for(let i=0;i<3;i++){ G.startPunch(); CR.G.update(1/60); } }""")
     pg.wait_for_timeout(120)
     pg.screenshot(path=f"{SH}/final_king_390.png")
     pg.evaluate("""()=>{const G=CR.G; const b=G.ents.find(e=>e.kind==='boss'); if(b){ b.hp=b.maxHp*0.45; } }""")

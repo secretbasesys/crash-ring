@@ -36,7 +36,7 @@
     strip.classList.toggle('toasts-held', held);
     UI.syncToastFont();
     if (!held) UI.pumpToasts();
-    if (CR.G && CR.G.measureUI && (name === 'battle' || name === 'cards')) { CR.G.measureUI(); CR.G.clampCam(); }
+    if (CR.G && CR.G.measureUI && (name === 'battle' || name === 'cards')) { CR.G.measureUI(true); CR.G.clampCam(); }
     if (name === 'title') UI.renderTitle();
     if (name === 'select') UI.renderSelect();
     if (name === 'map') UI.renderMap();
@@ -275,6 +275,9 @@
     }
     const b = $('#btnPause');
     if (b) b.textContent = 'II';
+    // the HUD grows with the skill chips and the boss bar owns a strip while a boss lives:
+    // keep the framed band on the real UI so the fight never slides under a panel
+    if (G.measureUI) G.measureUI();
   };
 
   /* ---------- cards ---------- */

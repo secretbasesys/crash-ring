@@ -43,11 +43,7 @@ with sync_playwright() as p:
         if st["porder"]:
             px, py = pl["x"], pl["y"]
             e = min(st["porder"], key=lambda q: (q["x"] - px) ** 2 + (q["y"] - py) ** 2)
-            vr = pg.evaluate("()=>CR_QA.view()")
-            camx, camy = vr["cam"]["x"], vr["cam"]["y"]
-            sc = vr["view"]["scale"]
-            sx = (e["x"] - camx) * sc + W / 2
-            sy = (e["y"] - camy) * sc + H / 2
+            sx, sy = pg.evaluate("([x,y])=>[CR.G.toScreen(x,y).x, CR.G.toScreen(x,y).y]", [e["x"], e["y"]])
             ang = math.atan2(sy - H * 0.6, sx - W * 0.4)
         else:
             ang = 0.3

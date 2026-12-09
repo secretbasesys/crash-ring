@@ -2,7 +2,7 @@
 (function () {
   const D = {};
 
-  D.VERSION = '1.2.0';
+  D.VERSION = '1.3.0';
 
   D.CHARS = [
     {
@@ -38,41 +38,41 @@
   ];
 
   D.ENEMIES = {
-    thug: { name: '깡패', hp: 34, r: 21, h: 104, speed: 112, dmg: 8, tele: 0.55, cd: 1.5, reach: 58, arc: 1.25, coin: 3, kb: 1 },
-    shield: { name: '방패병', hp: 54, r: 23, h: 108, speed: 82, dmg: 11, tele: 0.72, cd: 1.9, reach: 62, arc: 1.0, guard: true, coin: 5, kb: 0.6 },
-    runner: { name: '칼잡이', hp: 26, r: 18, h: 98, speed: 156, dmg: 7, tele: 0.78, cd: 1.6, reach: 46, arc: 0.9, dash: 430, coin: 3, kb: 1 },
-    bomber: { name: '폭탄병', hp: 28, r: 19, h: 100, speed: 94, dmg: 12, tele: 0.95, cd: 2.2, range: 300, coin: 4, kb: 1 },
-    brute: { name: '덩치', hp: 98, r: 29, h: 138, speed: 84, dmg: 16, tele: 0.88, cd: 2.0, reach: 98, arc: 2.6, coin: 8, kb: 0.35 },
-    drone: { name: '드론', hp: 22, r: 17, h: 76, speed: 126, dmg: 6, tele: 0.80, cd: 1.9, range: 320, coin: 4, kb: 1.4, fly: true }
+    thug: { name: '깡패', hp: 40, r: 21, h: 104, speed: 112, dmg: 8, tele: 0.55, cd: 1.5, reach: 58, arc: 1.25, coin: 3, kb: 1 },
+    shield: { name: '방패병', hp: 64, r: 23, h: 108, speed: 82, dmg: 11, tele: 0.72, cd: 1.9, reach: 62, arc: 1.0, guard: true, coin: 5, kb: 0.6 },
+    runner: { name: '칼잡이', hp: 31, r: 18, h: 98, speed: 156, dmg: 7, tele: 0.78, cd: 1.6, reach: 46, arc: 0.9, dash: 430, coin: 3, kb: 1 },
+    bomber: { name: '폭탄병', hp: 34, r: 19, h: 100, speed: 94, dmg: 12, tele: 0.95, cd: 2.2, range: 300, coin: 4, kb: 1 },
+    brute: { name: '덩치', hp: 115, r: 29, h: 138, speed: 84, dmg: 16, tele: 0.88, cd: 2.0, reach: 98, arc: 2.6, coin: 8, kb: 0.35 },
+    drone: { name: '드론', hp: 27, r: 17, h: 76, speed: 126, dmg: 6, tele: 0.80, cd: 1.9, range: 320, coin: 4, kb: 1.4, fly: true }
   };
 
   D.BOSSES = {
-    jo: { name: '아이언 조', en: 'IRON JO', title: '바이크 두목', hp: 400, r: 40, h: 186, speed: 118, col: '#8EF0A0', coin: 70, icon: 'boss_jo' },
-    rip: { name: '미스 립', en: 'MISS RIP', title: '쌍권총 사수', hp: 370, r: 34, h: 178, speed: 150, col: '#FF7BD5', coin: 80, icon: 'boss_rip' },
-    queen: { name: '네온 퀸', en: 'NEON QUEEN', title: '클럽의 여왕', hp: 520, r: 36, h: 190, speed: 142, col: '#B07BFF', coin: 95, icon: 'boss_queen' },
-    crane: { name: '크레인 빅', en: 'CRANE VIC', title: '부두의 왕', hp: 640, r: 46, h: 216, speed: 88, col: '#7CDFFF', coin: 115, icon: 'boss_crane' },
-    king: { name: '골리앗 킹', en: 'GOLIATH KING', title: '무패 챔피언', hp: 700, r: 44, h: 214, speed: 104, col: '#FFD23F', coin: 130, icon: 'boss_king' }
+    jo: { name: '아이언 조', en: 'IRON JO', title: '바이크 두목', hp: 460, r: 40, h: 186, speed: 118, col: '#8EF0A0', coin: 70, icon: 'boss_jo' },
+    rip: { name: '미스 립', en: 'MISS RIP', title: '쌍권총 사수', hp: 430, r: 34, h: 178, speed: 150, col: '#FF7BD5', coin: 80, icon: 'boss_rip' },
+    queen: { name: '네온 퀸', en: 'NEON QUEEN', title: '클럽의 여왕', hp: 600, r: 36, h: 190, speed: 142, col: '#B07BFF', coin: 95, icon: 'boss_queen' },
+    crane: { name: '크레인 빅', en: 'CRANE VIC', title: '부두의 왕', hp: 735, r: 46, h: 216, speed: 88, col: '#7CDFFF', coin: 115, icon: 'boss_crane' },
+    king: { name: '골리앗 킹', en: 'GOLIATH KING', title: '무패 챔피언', hp: 800, r: 44, h: 214, speed: 104, col: '#FFD23F', coin: 130, icon: 'boss_king' }
   };
 
   D.ARENAS = [
     {
       id: 'alley', name: '네온 뒷골목', en: 'NEON ALLEY', bg: 'bg_alley', vista: 'vista_alley',
-      tint: '#FF2FA0', ink: '#2A0E24', waves: 4, boss: 'jo',
+      tint: '#FF2FA0', ink: '#2A0E24', waves: 5, boss: 'jo',
       sub: '비에 젖은 아스팔트, 깨진 네온 간판. 첫 무대.',
-      enemyMix: [['thug', 4], ['thug', 3, 'shield', 1], ['thug', 2, 'runner', 2, 'bomber', 1], ['brute', 1, 'thug', 3, 'shield', 1]]
+      enemyMix: [['thug', 6], ['thug', 5, 'shield', 2], ['thug', 3, 'runner', 3, 'bomber', 2], ['brute', 1, 'thug', 4, 'shield', 2], ['brute', 2, 'shield', 2, 'runner', 2]]
     },
     {
       id: 'roof', name: '옥상 헬기장', en: 'ROOFTOP HELIPAD', bg: 'bg_roof', vista: 'vista_roof',
-      tint: '#3FA9FF', ink: '#0C1B2A', waves: 4, boss: 'rip', hpMul: 1.22,
+      tint: '#3FA9FF', ink: '#0C1B2A', waves: 5, boss: 'rip', hpMul: 1.22,
       sub: '바람 부는 옥상. 발밑이 떨어져도 링은 계속된다.',
-      enemyMix: [['thug', 5, 'runner', 2], ['shield', 3, 'drone', 2, 'bomber', 1], ['brute', 1, 'thug', 3, 'drone', 2, 'runner', 1], ['runner', 3, 'bomber', 2, 'brute', 1, 'shield', 1]]
+      enemyMix: [['thug', 5, 'runner', 2], ['shield', 3, 'drone', 2, 'bomber', 1], ['brute', 1, 'thug', 3, 'drone', 2, 'runner', 1], ['runner', 3, 'bomber', 2, 'brute', 1, 'shield', 1], ['brute', 2, 'bomber', 2, 'drone', 2, 'runner', 2]]
     },
     {
       id: 'club', name: '지하 격투 클럽', en: 'UNDERGROUND CLUB', bg: 'bg_club', vista: 'vista_club',
-      tint: '#B07BFF', ink: '#140A22', waves: 4, boss: 'queen', hpMul: 1.18,
+      tint: '#B07BFF', ink: '#140A22', waves: 5, boss: 'queen', hpMul: 1.18,
       sub: '철망 케이지와 스포트라이트. 빛 안에 서면 주먹이 뜨거워진다.',
       gimmick: 'spotlight',
-      enemyMix: [['thug', 3, 'runner', 3], ['shield', 2, 'bomber', 2], ['brute', 1, 'runner', 3, 'shield', 1], ['brute', 2, 'bomber', 2, 'thug', 2]]
+      enemyMix: [['thug', 4, 'runner', 3], ['shield', 3, 'bomber', 2], ['brute', 1, 'runner', 3, 'shield', 2], ['brute', 2, 'bomber', 2, 'thug', 3], ['brute', 2, 'runner', 3, 'bomber', 2]]
     },
     {
       id: 'dock', name: '항구 크레인 부두', en: 'CRANE DOCKS', bg: 'bg_dock', vista: 'vista_dock',

@@ -23,7 +23,7 @@ RECTS = r"""
     return {x:b.left,y:b.top,w:b.width,h:b.height,r:b.right,b:b.bottom}; };
   const G = CR.G;
   const sc = G.view.scale, W = G.view.w, H = G.view.h;
-  const scr = (x, y) => ({ x: (x - G.cam.x) * sc + W / 2, y: (y - G.cam.y) * sc + H / 2 });
+  const scr = (x, y) => G.toScreen(x, y);
   const p = G.player;
   let player = null;
   if (p) {
@@ -88,7 +88,7 @@ def main():
             pg.on("console", lambda m, t=tag: errs.append((t, m.text)) if m.type == "error" else None)
             pg.goto(URL)
             pg.wait_for_timeout(1100)
-            check(f"[{tag}] version", pg.evaluate("()=>CR.D.VERSION") == "1.2.0", pg.evaluate("()=>CR.D.VERSION"))
+            check(f"[{tag}] version", pg.evaluate("()=>CR.D.VERSION") == "1.3.0", pg.evaluate("()=>CR.D.VERSION"))
 
             # --- title: display vs body font ---
             fonts = pg.evaluate("""()=>{

@@ -24,7 +24,7 @@ RECTS = r"""
   const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect();
     return {x:b.left,y:b.top,w:b.width,h:b.height,r:b.right,b:b.bottom}; };
   const G = CR.G, sc = G.view.scale, W = G.view.w, H = G.view.h;
-  const scr = (x, y) => ({ x: (x - G.cam.x) * sc + W / 2, y: (y - G.cam.y) * sc + H / 2 });
+  const scr = (x, y) => G.toScreen(x, y);
   const p = G.player;
   let player = null;
   if (p) { const fp = scr(p.x, p.y); const hpx = 112 * sc, wpx = 68 * sc;
@@ -75,7 +75,7 @@ with sync_playwright() as p:
 
     # ---------- volume ----------
     v = pg.evaluate("()=>({ver:CR.D.VERSION, sk:CR.D.SKILLS.length, ar:CR.D.ARENAS.length, bo:Object.keys(CR.D.BOSSES).length, ac:CR.D.ACHIEVEMENTS.length, cx:CR.D.CODEX.length, tr:CR.D.TRAIN.length, chars:CR.D.CHARS.map(c=>({id:c.id,p:c.passive&&c.passive.name,u:c.ult&&c.ult.name}))})")
-    check("version 1.2.0", v["ver"] == "1.2.0", v["ver"])
+    check("version 1.3.0", v["ver"] == "1.3.0", v["ver"])
     check("28+ skill cards", v["sk"] >= 28, v["sk"])
     check("5 arenas", v["ar"] == 5, v["ar"])
     check("5 bosses", v["bo"] == 5, v["bo"])

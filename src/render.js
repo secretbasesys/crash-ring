@@ -866,39 +866,82 @@
   }
 
   /* ---------- edge markers ---------- */
+  const MARK_COL = { thug: '#FF8A8A', shield: '#9FD8FF', runner: '#FFD23F', bomber: '#FF9A2F', brute: '#FF6A6A', drone: '#7CDFFF' };
   R.drawOffscreenMarkers = function () {
     const G_ = G();
     const vr = G_.viewRect();
+    const hw = vr.w / 2 - 30, hh = vr.h / 2 - 30;
+    const reach = Math.max(vr.w, vr.h) * 1.15;
+    const marks = [];
     G_.ents.forEach((e) => {
       if (e.dead) return;
-      const isBoss = e.kind === 'boss';
-      if (!isBoss) return;
-      if (G_.inView(e.x, e.y, -10)) return;
-      const cx = G_.cam.x, cy = G_.cam.y;
-      const ang = Math.atan2(e.y - cy, e.x - cx);
-      const hw = vr.w / 2 - 34, hh = vr.h / 2 - 34;
+      if (G_.inView(e.x, e.y, -8)) return;
+      const dx = e.x - G_.cam.x, dy = e.y - G_.cam.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > reach) return;
+      marks.push({ e, dx, dy, dist, boss: e.kind === 'boss' });
+    });
+    // bosses first, then the nearest few enemies — a crowded edge is worse than none
+    marks.sort((a, b) => (b.boss - a.boss) || (a.dist - b.dist));
+    let shown = 0;
+    marks.forEach((m) => {
+      const e = m.e;
+      if (!m.boss) {
+        if (shown >= 5) return;
+        shown++;
+      }
+      const ang = Math.atan2(m.dy, m.dx);
       const s = Math.min(hw / Math.abs(Math.cos(ang) || 1e-6), hh / Math.abs(Math.sin(ang) || 1e-6));
-      const mx = cx + Math.cos(ang) * s, my = cy + Math.sin(ang) * s;
+      const mx = G_.cam.x + Math.cos(ang) * s, my = G_.cam.y + Math.sin(ang) * s;
+      const col = m.boss ? '#FF3B5C' : (MARK_COL[e.type] || '#FF8A8A');
       ctx.save();
       ctx.translate(mx, my);
       ctx.rotate(ang);
-      ctx.fillStyle = '#FF3B5C';
-      ctx.strokeStyle = INK; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -13); ctx.lineTo(-4, 0); ctx.lineTo(-10, 13);
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (m.boss) {
+        ctx.fillStyle = '#FF3B5C';
+        ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-10, -13); ctx.lineTo(-4, 0); ctx.lineTo(-10, 13);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        // a chevron in the enemy's colour, so a type you cannot see yet still reads
+        ctx.globalAlpha = 0.55;
+        ctx.fillStyle = '#141418';
+        ctx.beginPath(); ctx.arc(-2, 0, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = col;
+        ctx.strokeStyle = INK; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-6, -11); ctx.lineTo(-1, 0); ctx.lineTo(-6, 11);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (e.type === 'runner') {
+          ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(-18, -8); ctx.lineTo(-14, 0); ctx.lineTo(-18, 8);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+      }
       ctx.restore();
+      // a small pip for the ones that shoot you from range
+      if (!m.boss && (e.def.range || e.type === 'bomber')) {
+        ctx.save();
+        ctx.globalAlpha = 0.95;
+        ctx.fillStyle = col; ctx.strokeStyle = INK; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(mx - Math.cos(ang) * 26, my - Math.sin(ang) * 26, 4.2, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
       ctx.save();
       ctx.globalAlpha = 0.9;
-      txt(e.def.name, mx - Math.cos(ang) * 26, my - Math.sin(ang) * 26, 13, '#FF8A8A', 'center', INK, 3);
+      if (m.boss) txt(e.def.name, mx - Math.cos(ang) * 26, my - Math.sin(ang) * 26, 13, '#FF8A8A', 'center', INK, 3);
       ctx.restore();
     });
+    if (G_.qa) G_.qa.markers = marks.length;
   };
 
   /* ---------- screen space overlays ---------- */
   R.drawOverlay = function () {
     const G_ = G();
-    // vignette
-    const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.34, W / 2, H / 2, Math.max(W, H) * 0.72);
+    const vy = G_.view.cy || H / 2;
+    const vh = (G_.view.bot || H) - (G_.view.top || 0);
+    // vignette — darkest at the edges of the visible band, not of the whole screen
+    const g = ctx.createRadialGradient(W / 2, vy, Math.min(W, vh) * 0.42, W / 2, vy, Math.max(W, vh) * 0.78);
     g.addColorStop(0, 'rgba(0,0,0,0)');
     g.addColorStop(1, 'rgba(8,4,14,0.55)');
     ctx.fillStyle = g;
@@ -970,7 +1013,7 @@
       sx = (Math.random() * 2 - 1) * G_.cam.shake * dpr;
       sy = (Math.random() * 2 - 1) * G_.cam.shake * dpr;
     }
-    ctx.setTransform(sc, 0, 0, sc, W * dpr / 2 - G_.cam.x * sc + sx, H * dpr / 2 - G_.cam.y * sc + sy);
+    ctx.setTransform(sc, 0, 0, sc, W * dpr / 2 - G_.cam.x * sc + sx, (G_.view.cy || H / 2) * dpr - G_.cam.y * sc + sy);
     R.drawGround();
     R.drawArenaGim();
     // ground telegraph first

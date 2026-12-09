@@ -10,7 +10,7 @@
   G.clamp = clamp; G.lerp = lerp; G.rnd = rnd; G.pick = pick; G.TAU = TAU;
 
   G.mode = 'title';
-  G.view = { w: 390, h: 844, scale: 0.5 };
+  G.view = { w: 390, h: 844, scale: 0.5, top: 56, bot: 726, cy: 391, wu: 470, hu: 820 };
   G.W = 1200; G.H = 1900;
   G.cam = { x: 600, y: 950, shake: 0, zoom: 1 };
   G.player = null;
@@ -30,8 +30,11 @@
   G.debug = {};
   G.lastBoss = null;
   G.JUST_WINDOW = 0.22;
-  G.bottomPad = 150;   // world units of UI clearance under the fighter
-  G.ctrlTopPx = 0;     // px from the top where the thumb buttons begin
+  G.ctrlTopPx = 0;     // px from the top where the visible band ends (thumb buttons)
+  G.hudBotPx = 56;     // px where the top HUD (and boss bar) ends
+  G.ZOOM = 1.34;       // v1.3 — portrait fights are drawn 34% bigger than the v1.2 camera
+  G.LOOK = 0.585;      // the fighter sits a little below the middle of the visible band
+  G.uiRects = [];      // screen rects of the HUD / boss bar / thumb buttons: never a place to attack from
 
   /* ---------------- meta save ---------------- */
   /* the storage keys never change: v1.2 only adds fields, old progress loads as-is */
@@ -127,52 +130,108 @@
   G.clearRun = function () { try { localStorage.removeItem(RUN_KEY); } catch (e) { } };
 
   /* ---------------- layout ---------------- */
-  G.measureUI = function () {
-    const H = G.view.h || (window.innerHeight || 640);
-    let top = H - 96;
-    const c = document.getElementById('controls');
-    if (c && c.getBoundingClientRect) {
-      const r = c.getBoundingClientRect();
-      if (r.height > 4 && r.top > 0) top = Math.min(H - 40, r.top - 6);
+  /* v1.3 — the battlefield is the BAND between the top HUD and the thumb buttons.
+     Everything the camera frames lives inside it, so the fight fills the screen and
+     nothing can ever wind up an attack from under a panel. */
+  G.measureUI = function (force) {
+    const v = G.view;
+    const H = v.h || (window.innerHeight || 640);
+    const W = v.w || (window.innerWidth || 390);
+    const portrait = H >= W * 1.15;
+    const vis = (el) => el && el.getBoundingClientRect && !el.classList.contains('hidden');
+    let hudBot = portrait ? 54 : 42;
+    const hb = document.getElementById('hud');
+    if (vis(hb)) {
+      const r = hb.getBoundingClientRect();
+      if (r.height > 8 && r.bottom > 0) hudBot = Math.max(hudBot, Math.min(H * 0.3, r.bottom));
     }
-    G.ctrlTopPx = top;
-    const padPx = Math.max(56, Math.min(190, H - top + 8));
-    G.bottomPad = padPx / (G.view.scale || 1);
+    const bb = document.getElementById('bossBar');
+    if (vis(bb)) {
+      const r = bb.getBoundingClientRect();
+      if (r.height > 6 && r.bottom > hudBot) hudBot = Math.min(H * 0.36, r.bottom);
+    }
+    G.hudBotPx = hudBot;
+    // in portrait the thumb buttons own the bottom of the screen; in landscape the
+    // fight keeps the whole height and only the corner buttons sit on top of it.
+    let bot = H - 18;
+    if (portrait) {
+      bot = H - 112;   // estimate even when the buttons are hidden (qa bot runs headless)
+      const c = document.getElementById('controls');
+      if (vis(c)) {
+        const r = c.getBoundingClientRect();
+        if (r.height > 4 && r.top > H * 0.4) bot = r.top - 6;
+      }
+      bot = Math.min(H - 40, Math.max(hudBot + 210, bot));
+    }
+    v.top = Math.round(hudBot + 2);
+    v.bot = Math.round(Math.max(v.top + 160, Math.min(H, bot)));
+    // a chip row appearing mid-wave must not jerk the frame: only follow a real change
+    if (!force && v.measured && Math.abs(v.top - v.lastTop) < 7 && Math.abs(v.bot - v.lastBot) < 7) {
+      v.top = v.lastTop; v.bot = v.lastBot;
+    }
+    v.lastTop = v.top; v.lastBot = v.bot; v.measured = true;
+    v.cy = (v.top + v.bot) / 2;
+    v.scale = v.scale || 0.5;
+    v.wu = W / v.scale;
+    v.hu = (v.bot - v.top) / v.scale;
+    G.ctrlTopPx = v.bot;
+    G.uiRects = [];
+    G.ctrlRect = null;
+    const push = (id) => { const el = document.getElementById(id); if (vis(el)) { const r = el.getBoundingClientRect(); if (r.width > 8 && r.height > 6) { const box = { x: r.left, y: r.top, w: r.width, h: r.height }; G.uiRects.push(box); if (id === 'controls') G.ctrlRect = box; } } };
+    push('hud'); push('bossBar'); push('controls');
   };
 
   G.layout = function (w, h) {
     G.view.w = w; G.view.h = h;
-    const scale = clamp(Math.min(w / 640, h / 470), 0.46, 1.22);
-    G.view.scale = scale;
-    G.view.wu = w / scale;   // world units across
-    G.view.hu = h / scale;
-    G.W = Math.max(G.view.wu * 1.32, 1150);
-    G.H = Math.max(G.view.hu * 1.32, 820);
+    const base = clamp(Math.min(w / 640, h / 470), 0.46, 1.22);
+    const portrait = h >= w * 1.15;
+    G.view.scale = clamp(base * (portrait ? G.ZOOM : 1.06), 0.46, 1.46);
+    G.view.measured = false;
+    G.measureUI(true);
+    // The arena is a fixed-size ring around the framed band: wide enough to back off
+    // from a swing and to let enemies walk in from beyond the edge, tight enough that
+    // a wave is always a few steps away (see the spawn radius in spawnPoint).
+    G.W = Math.max(G.view.wu * (portrait ? 2.5 : 1.36), portrait ? 1200 : 900);
+    G.H = Math.max(G.view.hu * (portrait ? 2.1 : 1.32), portrait ? 1750 : 700);
     if (G.player) {
       G.player.x = clamp(G.player.x, 62, G.W - 62);
       G.player.y = clamp(G.player.y, 62, G.H - 62);
     }
-    G.measureUI();
     G.clampCam();
   };
 
   G.clampCam = function () {
     const hw = G.view.wu / 2, hh = G.view.hu / 2;
-    const sx = Math.min(hw * 0.22, 90), sy = Math.min(hh * 0.26, 172);
-    G.cam.x = clamp(G.cam.x, hw - sx, G.W - hw + sx);
-    G.cam.y = clamp(G.cam.y, hh - sy, G.H - hh + sy);
+    const portrait = (G.view.h || 0) >= (G.view.w || 0) * 1.15;
+    const sx = Math.min(hw * 0.10, 40), sy = Math.min(hh * (portrait ? 0.12 : 0.55), portrait ? 56 : 170);
+    G.cam.x = clamp(G.cam.x, hw - sx, Math.max(hw - sx, G.W - hw + sx));
+    G.cam.y = clamp(G.cam.y, hh - sy, Math.max(hh - sy, G.H - hh + sy));
   };
 
   G.inView = function (x, y, pad) {
     pad = pad || 0;
-    const hw = G.view.wu / 2 + pad, hh = G.view.hu / 2 + pad;
-    return Math.abs(x - G.cam.x) < hw && Math.abs(y - G.cam.y) < hh;
+    const v = G.view;
+    const hw = v.wu / 2 + pad, hh = v.hu / 2 + pad;
+    if (Math.abs(x - G.cam.x) >= hw || Math.abs(y - G.cam.y) >= hh) return false;
+    // a body tucked under the HUD, the boss bar or a thumb button is not a fair target
+    if (pad <= 120 && G.uiRects && G.uiRects.length) {
+      const sx = (x - G.cam.x) * v.scale + v.w / 2, sy = (y - G.cam.y) * v.scale + v.cy;
+      for (let i = 0; i < G.uiRects.length; i++) {
+        const r = G.uiRects[i];
+        if (sx > r.x - 2 && sx < r.x + r.w + 2 && sy > r.y - 2 && sy < r.y + r.h + 2) return false;
+      }
+    }
+    return true;
   };
   G.viewRect = function () {
     return { x: G.cam.x - G.view.wu / 2, y: G.cam.y - G.view.hu / 2, w: G.view.wu, h: G.view.hu };
   };
   G.toScreen = function (x, y) {
-    return { x: (x - G.cam.x) * G.view.scale + G.view.w / 2, y: (y - G.cam.y) * G.view.scale + G.view.h / 2 };
+    return { x: (x - G.cam.x) * G.view.scale + G.view.w / 2, y: (y - G.cam.y) * G.view.scale + G.view.cy };
+  };
+  G.lookPx = function () {
+    const v = G.view;
+    return v.top + (v.bot - v.top) * G.LOOK;
   };
 
   /* ---------------- run lifecycle ---------------- */
@@ -384,7 +443,7 @@
     G.run.pads = [];
     G.run.gim = null;
     G.run.spot = null;
-    G.run.spawnTimer = 0.35;
+    G.run.spawnTimer = 0.18;
     G.run.pending = list.length;
     G.run.waveStartKills = G.run.kills;
     G.banner = isBoss
@@ -395,21 +454,32 @@
   };
 
   G.spawnPoint = function (anywhere) {
-    const pad = 60;
     if (anywhere) return { x: G.W / 2, y: G.H * 0.72 };
-    const vr = G.viewRect();
-    for (let tries = 0; tries < 40; tries++) {
-      const side = Math.floor(Math.random() * 4);
+    const p = G.player, vr = G.viewRect();
+    // step in from just beyond the visible band: never on screen, never a long walk
+    const sides = [1, 3, 0, 1, 3, 2];
+    for (let i = 0; i < 24; i++) {
+      const side = sides[i % sides.length];
+      const out = rnd(56, 128);
       let x, y;
-      if (side === 0) { x = rnd(vr.x + 40, vr.x + vr.w - 40); y = vr.y - rnd(40, 120); }
-      else if (side === 1) { x = vr.x + vr.w + rnd(40, 120); y = rnd(vr.y + 40, vr.y + vr.h - 40); }
-      else if (side === 2) { x = rnd(vr.x + 40, vr.x + vr.w - 40); y = vr.y + vr.h + rnd(40, 120); }
-      else { x = vr.x - rnd(40, 120); y = rnd(vr.y + 40, vr.y + vr.h - 40); }
-      x = clamp(x, 70, G.W - 70); y = clamp(y, 70, G.H - 70);
-      const dp = Math.hypot(x - G.player.x, y - G.player.y);
-      if (dp > 260) return { x, y };
+      if (side === 0) { x = rnd(vr.x + 50, vr.x + vr.w - 50); y = vr.y - out; }
+      else if (side === 2) { x = rnd(vr.x + 50, vr.x + vr.w - 50); y = vr.y + vr.h + out; }
+      else if (side === 1) { x = vr.x + vr.w + out; y = rnd(vr.y + 40, vr.y + vr.h - 40); }
+      else { x = vr.x - out; y = rnd(vr.y + 40, vr.y + vr.h - 40); }
+      x = clamp(x, 76, G.W - 76); y = clamp(y, 76, G.H - 76);
+      if (G.inView(x, y, 8)) continue;
+      const dp = Math.hypot(x - p.x, y - p.y);
+      if (dp > 235) return { x, y };
     }
-    return { x: clamp(G.player.x + rnd(-300, 300), 70, G.W - 70), y: clamp(G.player.y + rnd(-300, 300), 70, G.H - 70) };
+    // last resort: the far corner of the band
+    const cand = [[vr.x - 90, vr.y - 90], [vr.x + vr.w + 90, vr.y - 90], [vr.x - 90, vr.y + vr.h + 90], [vr.x + vr.w + 90, vr.y + vr.h + 90]];
+    let best = cand[0], bd = -1;
+    cand.forEach((c) => {
+      const x = clamp(c[0], 76, G.W - 76), y = clamp(c[1], 76, G.H - 76);
+      const d = Math.hypot(x - p.x, y - p.y);
+      if (d > bd) { bd = d; best = [x, y]; }
+    });
+    return { x: best[0], y: best[1] };
   };
 
   G.updateSpawns = function (dt) {
@@ -418,7 +488,7 @@
     run.spawnTimer -= dt;
     if (run.spawnTimer > 0) return;
     const type = run.spawnQueue.shift();
-    run.spawnTimer = type.startsWith('boss:') ? 0.9 : 0.22;
+    run.spawnTimer = type.startsWith('boss:') ? 0.55 : 0.15;
     if (type.startsWith('boss:')) {
       G.spawnBoss(type.slice(5));
       run.bossActive = true;
@@ -447,7 +517,7 @@
       hp, maxHp: hp, facing: Math.atan2(G.player.y - pos.y, G.player.x - pos.x),
       st: 'spawn', stT: 0.45, cd: rnd(0.3, 1.0), tel: null, flash: 0, hurtT: 0,
       slow: 0, burn: null, stun: 0, dash: 0, dead: false, deadT: 0, guard: !!d.guard,
-      spawnFx: 0.45, hitLanded: false, orbit: Math.random() * 6
+      spawnFx: 0.45, hitLanded: false, orbit: Math.random() * 6, enterT: 1.6
     };
     G.ents.push(e);
     G.ring(pos.x, pos.y, 8, '#FFD23F', 0.35);
@@ -1296,28 +1366,35 @@
   G.updateCam = function (dt) {
     const p = G.player;
     if (!p) return;
+    const v = G.view, scale = v.scale || 1;
+    const bandTop = v.top || 0, bandBot = v.bot || v.h;
+    // the frame puts the fighter a little below the middle of the band, so the space
+    // above him (where enemies and bosses come from) is what fills the screen
+    const bias = (G.lookPx() - v.cy) / scale;
     const boss = G.ents.find((e) => e.kind === 'boss' && !e.dead);
-    // bias the frame downward a little so the fighter sits above the thumb buttons
-    let tx = p.x, ty = p.y - 30 + G.bottomPad * 0.34;
+    let tx = p.x, ty = p.y - bias;
     if (boss) {
-      // keep the boss and the fighter in the same frame
+      // frame both fighters, weighted to the player, centred on the band
       tx = p.x * 0.66 + boss.x * 0.34;
-      ty = (p.y - 30) * 0.66 + (boss.y - 40) * 0.34 + G.bottomPad * 0.30;
+      ty = p.y * 0.60 + (boss.y - boss.def.h * 0.45) * 0.40;
     }
-    // never let the fighter (or the boss beside him) sink behind [회피] / [타격]
-    const scale = G.view.scale || 1;
-    const lowFeet = Math.max(p.y, boss ? boss.y : -1e9);
-    const maxSy = (G.ctrlTopPx || (G.view.h - 96)) - 18;
-    const feetSy = (lowFeet - ty) * scale + G.view.h / 2;
+    // never let the fighter's feet sink behind [회피] / [타격]
+    const low = boss && boss.y > p.y ? boss : p;
+    let maxSy = bandBot - 12;
+    const ctl = G.ctrlRect;
+    if (ctl) {
+      const sx = (low.x - G.cam.x) * scale + v.w / 2;
+      if (sx > ctl.x - 24 && sx < ctl.x + ctl.w + 24) maxSy = Math.min(maxSy, ctl.y - 10);
+    }
+    const feetSy = (low.y - ty) * scale + v.cy;
     if (feetSy > maxSy) ty += (feetSy - maxSy) / scale;
-    // and the boss's head must not sit under the HUD
-    if (boss) {
-      const headSy = (boss.y - boss.def.h - ty) * scale + G.view.h / 2;
-      const minSy = 62;
-      if (headSy < minSy) ty -= (minSy - headSy) / scale;
-    }
-    G.cam.x = lerp(G.cam.x, tx, Math.min(1, dt * 6));
-    G.cam.y = lerp(G.cam.y, ty, Math.min(1, dt * 6));
+    // and the tallest head on screen must stay below the HUD / boss bar
+    const topWorld = boss ? Math.min(p.y - 112, boss.y - boss.def.h) : p.y - 112;
+    const headSy = (topWorld - ty) * scale + v.cy;
+    const minSy = bandTop + 8;
+    if (headSy < minSy) ty -= (minSy - headSy) / scale;
+    G.cam.x = lerp(G.cam.x, tx, Math.min(1, dt * 7));
+    G.cam.y = lerp(G.cam.y, ty, Math.min(1, dt * 7));
     G.clampCam();
     if (G.cam.shake > 5) G.cam.shake = 5;
     if (G.cam.shake > 0) {
@@ -1502,6 +1579,7 @@
       if (e.stT <= 0) { e.st = 'idle'; e.cd = rnd(0.25, 0.8); }
       return;
     }
+    e.enterT = Math.max(0, (e.enterT || 0) - dtRaw);
     const dist = G.enemyTargetDist(e);
     const ang = Math.atan2(p.y - e.y, p.x - e.x);
     if (!e.tel && e.st !== 'strike' && e.st !== 'recover' && e.hurtT <= 0) e.facing = lerp(e.facing, ang, Math.min(1, dt * 6));
@@ -1514,7 +1592,7 @@
       if (dist > desired + 10) move = 1;
       else if (dist < desired - 30 && d.range) move = -1;
       else if (!d.range && dist < desired - 20) move = -0.4;
-      const sp = d.speed * spdM;
+      const sp = d.speed * spdM * (e.enterT > 0 ? 1.45 : 1);   // jog in from the edge, then fight at normal pace
       e.vx = lerp(e.vx, Math.cos(ang) * sp * move, Math.min(1, dt * 6));
       e.vy = lerp(e.vy, Math.sin(ang) * sp * move, Math.min(1, dt * 6));
       // flying hover
@@ -1952,7 +2030,7 @@
       return;
     }
     if (!spawning && alive === 0) {
-      if (!run.waveClearT) run.waveClearT = 0.9;
+      if (!run.waveClearT) run.waveClearT = 0.55;
       run.waveClearT -= dtRaw;
       if (run.waveClearT <= 0) {
         run.waveClearT = 0;

@@ -35,7 +35,7 @@ RECTS_JS = r"""
   const r = (el) => { if (!el) return null; const b = el.getBoundingClientRect();
     return {x:b.left,y:b.top,w:b.width,h:b.height,r:b.right,b:b.bottom}; };
   const G = CR.G, sc = G.view.scale, W = G.view.w, H = G.view.h;
-  const scr = (x, y) => ({ x: (x - G.cam.x) * sc + W / 2, y: (y - G.cam.y) * sc + H / 2 });
+  const scr = (x, y) => G.toScreen(x, y);
   const p = G.player;
   let player = null;
   if (p) { const fp = scr(p.x, p.y); const hpx = 112 * sc, wpx = 68 * sc;
