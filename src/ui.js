@@ -21,6 +21,7 @@
     $('#hud').classList.toggle('hidden', !battle);
     $('#controls').classList.toggle('hidden', !battle);
     if (name !== 'battle') $('#joy').classList.add('hidden');
+    $('#toasts').classList.toggle('toasts-top', !(name === 'battle' || name === 'cards'));
     if (name === 'title') UI.renderTitle();
     if (name === 'select') UI.renderSelect();
     if (name === 'map') UI.renderMap();
@@ -200,6 +201,16 @@
     $('#cardFoot').textContent = '보유 스킬 ' + run.skills.length + '개 · 고르면 바로 주먹에 적용된다';
   };
   UI.hideCards = function () { $('#scrCards').classList.add('hidden'); };
+
+  let badgeTimer = 0;
+  UI.applyBadge = function (s) {
+    const el = $('#applyBadge');
+    el.innerHTML = '<img src="' + src(s.icon) + '" alt=""><div><b>적용</b><span>' + esc(s.name) + '</span></div>';
+    el.style.borderColor = s.col || '#141418';
+    el.classList.remove('hidden');
+    clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(() => el.classList.add('hidden'), 1600);
+  };
 
   /* ---------- pause ---------- */
   UI.renderPause = function () {

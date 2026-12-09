@@ -195,6 +195,7 @@
     });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     $('#moveHint').classList.remove('hidden');
+    setTimeout(() => $('#moveHint').classList.add('hidden'), 7000);
   }
 
   /* ---------------- actions ---------------- */

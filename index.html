@@ -351,7 +351,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
 .achRow span { color: #6A5A62; font-size: 10px; }
 
 /* toasts */
-#toasts { position: absolute; top: auto; bottom: calc(118px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 4px; pointer-events: none; width: min(72vw, 300px); align-items: center; }
+#toasts { position: absolute; top: auto; bottom: calc(206px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 40; display: flex; flex-direction: column; gap: 4px; pointer-events: none; width: min(72vw, 300px); align-items: center; }
 .toast {
   background: rgba(20,20,24,.92); color: var(--paper); border: 2px solid var(--yellow); padding: 4px 9px;
   font-size: 10px; box-shadow: 3px 3px 0 rgba(0,0,0,.5); animation: toastIn .22s ease-out;
@@ -432,6 +432,19 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   .arenaCard { min-height: 150px; }
   .arenaCard img { object-position: center 62%; }
 }
+
+.applyBadge {
+  position: absolute; left: 50%; top: calc(30% - 0px); transform: translate(-50%, 0) rotate(-3deg);
+  z-index: 25; display: flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px;
+  background: var(--paper); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink);
+  font-size: 13px; animation: badgeIn .22s ease-out; pointer-events: none; white-space: nowrap;
+}
+.applyBadge img { width: 34px; height: 34px; object-fit: contain; }
+.applyBadge b { display: block; font-size: 9px; color: #6A5A62; letter-spacing: .06em; }
+.applyBadge span { font-family: "CrashSans", system-ui, sans-serif; font-size: 15px; }
+@keyframes badgeIn { from { opacity: 0; transform: translate(-50%, 8px) rotate(-3deg) scale(.9);} to { opacity: 1; } }
+
+#toasts.toasts-top { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
 
 </style>
 </head>
@@ -543,6 +556,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     <div class="achList" id="achList"></div>
   </section>
 
+  <div id="applyBadge" class="applyBadge hidden"></div>
   <div id="toasts"></div>
   <div id="flash" class="flash"></div>
 </div>
@@ -1130,8 +1144,8 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     G.W = Math.max(G.view.wu * 1.32, 1150);
     G.H = Math.max(G.view.hu * 1.32, 820);
     if (G.player) {
-      G.player.x = clamp(G.player.x, 40, G.W - 40);
-      G.player.y = clamp(G.player.y, 40, G.H - 40);
+      G.player.x = clamp(G.player.x, 62, G.W - 62);
+      G.player.y = clamp(G.player.y, 62, G.H - 62);
     }
     G.clampCam();
   };
@@ -1303,7 +1317,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     G.run.waveStartKills = G.run.kills;
     G.banner = isBoss
       ? { text: D.BOSSES[table[0].boss].name, sub: D.BOSSES[table[0].boss].title + ' 등장', t: 2.0, col: '#FF3B5C', boss: true }
-      : { text: 'WAVE ' + (G.run.waveIdx + 1), sub: a.name, t: 1.3, col: a.tint };
+      : { text: 'WAVE ' + (G.run.waveIdx + 1), sub: a.name, t: 1.05, col: a.tint };
     CR.S.music(isBoss ? 'boss' : 'fight');
   };
 
@@ -1318,11 +1332,11 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       else if (side === 1) { x = vr.x + vr.w + rnd(40, 120); y = rnd(vr.y + 40, vr.y + vr.h - 40); }
       else if (side === 2) { x = rnd(vr.x + 40, vr.x + vr.w - 40); y = vr.y + vr.h + rnd(40, 120); }
       else { x = vr.x - rnd(40, 120); y = rnd(vr.y + 40, vr.y + vr.h - 40); }
-      x = clamp(x, pad, G.W - pad); y = clamp(y, pad, G.H - pad);
+      x = clamp(x, 70, G.W - 70); y = clamp(y, 70, G.H - 70);
       const dp = Math.hypot(x - G.player.x, y - G.player.y);
       if (dp > 260) return { x, y };
     }
-    return { x: clamp(G.player.x + rnd(-300, 300), pad, G.W - pad), y: clamp(G.player.y + rnd(-300, 300), pad, G.H - pad) };
+    return { x: clamp(G.player.x + rnd(-300, 300), 70, G.W - 70), y: clamp(G.player.y + rnd(-300, 300), 70, G.H - 70) };
   };
 
   G.updateSpawns = function (dt) {
@@ -1476,7 +1490,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       if (want > 0) {
         p.x += ((target.x - p.x) / d) * want;
         p.y += ((target.y - p.y) / d) * want;
-        p.x = clamp(p.x, 34, G.W - 34); p.y = clamp(p.y, 34, G.H - 34);
+        p.x = clamp(p.x, 62, G.W - 62); p.y = clamp(p.y, 62, G.H - 62);
       }
       p.vx = ((target.x - p.x) / d) * 90;
       p.vy = ((target.y - p.y) / d) * 90;
@@ -1818,7 +1832,13 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
   G.updateCam = function (dt) {
     const p = G.player;
     if (!p) return;
-    const tx = p.x, ty = p.y - 30;
+    let tx = p.x, ty = p.y - 30;
+    const boss = G.ents.find((e) => e.kind === 'boss' && !e.dead);
+    if (boss) {
+      // keep the boss and the fighter in the same frame
+      tx = p.x * 0.66 + boss.x * 0.34;
+      ty = (p.y - 30) * 0.66 + (boss.y - 40) * 0.34;
+    }
     G.cam.x = lerp(G.cam.x, tx, Math.min(1, dt * 6));
     G.cam.y = lerp(G.cam.y, ty, Math.min(1, dt * 6));
     G.clampCam();
@@ -1878,7 +1898,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     }
     if (p.holdT > 0) { }
     p.x += p.vx * dt; p.y += p.vy * dt;
-    p.x = clamp(p.x, 34, G.W - 34); p.y = clamp(p.y, 34, G.H - 34);
+    p.x = clamp(p.x, 62, G.W - 62); p.y = clamp(p.y, 62, G.H - 62);
     p.trail = p.trail.filter((t) => (t.t += dtRaw) < 0.2);
   };
 
@@ -1924,7 +1944,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       e.x += e.vx * dt; e.y += e.vy * dt;
       const fr = Math.pow(0.0025, dt);
       e.vx *= fr; e.vy *= fr;
-      e.x = clamp(e.x, 30, G.W - 30); e.y = clamp(e.y, 30, G.H - 30);
+      e.x = clamp(e.x, 58, G.W - 58); e.y = clamp(e.y, 58, G.H - 58);
       // separation
       for (const o of G.ents) {
         if (o === e || o.dead) continue;
@@ -2382,6 +2402,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     G.ring(p.x, p.y, 56, s.col, 0.6, 6);
     G.rays(p.x, p.y - 40, s.col, 12, 70);
     G.popup(p.x, p.y - 150, '적용 — ' + s.name + ' ' + (before + 1), s.col, 20, 1.4);
+    if (CR.UI && CR.UI.applyBadge) CR.UI.applyBadge(s);
     if (G.run.skills.length >= 8 && !G.meta.ach.includes('skill8')) G.award('skill8');
     G.mode = 'battle';
     G.run.waveIdx++;
@@ -3178,7 +3199,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
       const k = Math.min(1, p.comboTimer / 0.4);
       ctx.save();
       ctx.globalAlpha = 0.9 * k;
-      txt(p.comboCount + ' HITS', W - 18, H * 0.2, Math.min(34, W * 0.07), '#FFD23F', 'right', INK, 6);
+      txt(p.comboCount + ' HITS', W - 18, H * 0.30, Math.min(34, W * 0.07), '#FFD23F', 'right', INK, 6);
       ctx.restore();
     }
     // slow-mo label
@@ -3251,6 +3272,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     $('#hud').classList.toggle('hidden', !battle);
     $('#controls').classList.toggle('hidden', !battle);
     if (name !== 'battle') $('#joy').classList.add('hidden');
+    $('#toasts').classList.toggle('toasts-top', !(name === 'battle' || name === 'cards'));
     if (name === 'title') UI.renderTitle();
     if (name === 'select') UI.renderSelect();
     if (name === 'map') UI.renderMap();
@@ -3430,6 +3452,16 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     $('#cardFoot').textContent = '보유 스킬 ' + run.skills.length + '개 · 고르면 바로 주먹에 적용된다';
   };
   UI.hideCards = function () { $('#scrCards').classList.add('hidden'); };
+
+  let badgeTimer = 0;
+  UI.applyBadge = function (s) {
+    const el = $('#applyBadge');
+    el.innerHTML = '<img src="' + src(s.icon) + '" alt=""><div><b>적용</b><span>' + esc(s.name) + '</span></div>';
+    el.style.borderColor = s.col || '#141418';
+    el.classList.remove('hidden');
+    clearTimeout(badgeTimer);
+    badgeTimer = setTimeout(() => el.classList.add('hidden'), 1600);
+  };
 
   /* ---------- pause ---------- */
   UI.renderPause = function () {
@@ -3716,6 +3748,7 @@ button { font-family: "CrashSans", "Pretendard", "Apple SD Gothic Neo", "Malgun 
     });
     document.addEventListener('contextmenu', (e) => e.preventDefault());
     $('#moveHint').classList.remove('hidden');
+    setTimeout(() => $('#moveHint').classList.add('hidden'), 7000);
   }
 
   /* ---------------- actions ---------------- */

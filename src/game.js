@@ -99,8 +99,8 @@
     G.W = Math.max(G.view.wu * 1.32, 1150);
     G.H = Math.max(G.view.hu * 1.32, 820);
     if (G.player) {
-      G.player.x = clamp(G.player.x, 40, G.W - 40);
-      G.player.y = clamp(G.player.y, 40, G.H - 40);
+      G.player.x = clamp(G.player.x, 62, G.W - 62);
+      G.player.y = clamp(G.player.y, 62, G.H - 62);
     }
     G.clampCam();
   };
@@ -272,7 +272,7 @@
     G.run.waveStartKills = G.run.kills;
     G.banner = isBoss
       ? { text: D.BOSSES[table[0].boss].name, sub: D.BOSSES[table[0].boss].title + ' 등장', t: 2.0, col: '#FF3B5C', boss: true }
-      : { text: 'WAVE ' + (G.run.waveIdx + 1), sub: a.name, t: 1.3, col: a.tint };
+      : { text: 'WAVE ' + (G.run.waveIdx + 1), sub: a.name, t: 1.05, col: a.tint };
     CR.S.music(isBoss ? 'boss' : 'fight');
   };
 
@@ -287,11 +287,11 @@
       else if (side === 1) { x = vr.x + vr.w + rnd(40, 120); y = rnd(vr.y + 40, vr.y + vr.h - 40); }
       else if (side === 2) { x = rnd(vr.x + 40, vr.x + vr.w - 40); y = vr.y + vr.h + rnd(40, 120); }
       else { x = vr.x - rnd(40, 120); y = rnd(vr.y + 40, vr.y + vr.h - 40); }
-      x = clamp(x, pad, G.W - pad); y = clamp(y, pad, G.H - pad);
+      x = clamp(x, 70, G.W - 70); y = clamp(y, 70, G.H - 70);
       const dp = Math.hypot(x - G.player.x, y - G.player.y);
       if (dp > 260) return { x, y };
     }
-    return { x: clamp(G.player.x + rnd(-300, 300), pad, G.W - pad), y: clamp(G.player.y + rnd(-300, 300), pad, G.H - pad) };
+    return { x: clamp(G.player.x + rnd(-300, 300), 70, G.W - 70), y: clamp(G.player.y + rnd(-300, 300), 70, G.H - 70) };
   };
 
   G.updateSpawns = function (dt) {
@@ -445,7 +445,7 @@
       if (want > 0) {
         p.x += ((target.x - p.x) / d) * want;
         p.y += ((target.y - p.y) / d) * want;
-        p.x = clamp(p.x, 34, G.W - 34); p.y = clamp(p.y, 34, G.H - 34);
+        p.x = clamp(p.x, 62, G.W - 62); p.y = clamp(p.y, 62, G.H - 62);
       }
       p.vx = ((target.x - p.x) / d) * 90;
       p.vy = ((target.y - p.y) / d) * 90;
@@ -787,7 +787,13 @@
   G.updateCam = function (dt) {
     const p = G.player;
     if (!p) return;
-    const tx = p.x, ty = p.y - 30;
+    let tx = p.x, ty = p.y - 30;
+    const boss = G.ents.find((e) => e.kind === 'boss' && !e.dead);
+    if (boss) {
+      // keep the boss and the fighter in the same frame
+      tx = p.x * 0.66 + boss.x * 0.34;
+      ty = (p.y - 30) * 0.66 + (boss.y - 40) * 0.34;
+    }
     G.cam.x = lerp(G.cam.x, tx, Math.min(1, dt * 6));
     G.cam.y = lerp(G.cam.y, ty, Math.min(1, dt * 6));
     G.clampCam();
@@ -847,7 +853,7 @@
     }
     if (p.holdT > 0) { }
     p.x += p.vx * dt; p.y += p.vy * dt;
-    p.x = clamp(p.x, 34, G.W - 34); p.y = clamp(p.y, 34, G.H - 34);
+    p.x = clamp(p.x, 62, G.W - 62); p.y = clamp(p.y, 62, G.H - 62);
     p.trail = p.trail.filter((t) => (t.t += dtRaw) < 0.2);
   };
 
@@ -893,7 +899,7 @@
       e.x += e.vx * dt; e.y += e.vy * dt;
       const fr = Math.pow(0.0025, dt);
       e.vx *= fr; e.vy *= fr;
-      e.x = clamp(e.x, 30, G.W - 30); e.y = clamp(e.y, 30, G.H - 30);
+      e.x = clamp(e.x, 58, G.W - 58); e.y = clamp(e.y, 58, G.H - 58);
       // separation
       for (const o of G.ents) {
         if (o === e || o.dead) continue;
@@ -1351,6 +1357,7 @@
     G.ring(p.x, p.y, 56, s.col, 0.6, 6);
     G.rays(p.x, p.y - 40, s.col, 12, 70);
     G.popup(p.x, p.y - 150, '적용 — ' + s.name + ' ' + (before + 1), s.col, 20, 1.4);
+    if (CR.UI && CR.UI.applyBadge) CR.UI.applyBadge(s);
     if (G.run.skills.length >= 8 && !G.meta.ach.includes('skill8')) G.award('skill8');
     G.mode = 'battle';
     G.run.waveIdx++;

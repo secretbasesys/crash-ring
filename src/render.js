@@ -657,7 +657,7 @@
       const k = Math.min(1, p.comboTimer / 0.4);
       ctx.save();
       ctx.globalAlpha = 0.9 * k;
-      txt(p.comboCount + ' HITS', W - 18, H * 0.2, Math.min(34, W * 0.07), '#FFD23F', 'right', INK, 6);
+      txt(p.comboCount + ' HITS', W - 18, H * 0.30, Math.min(34, W * 0.07), '#FFD23F', 'right', INK, 6);
       ctx.restore();
     }
     // slow-mo label
