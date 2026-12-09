@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#141418">
+<title>크래시 링 · CRASH RING</title>
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="hud-arena"><span id="hudArena">네온 뒷골목</span><b id="hudWave">WAVE 1</b></div>
+      <div class="hpbar"><div class="hpfill" id="hpFill"></div><div class="hptext" id="hpText">112 / 112</div></div>
+      <div class="skillrow" id="skillRow"></div>
+      <div class="dailychips hidden" id="dailyChips"></div>
+    </div>
+    <div class="hud-right">
+      <div class="coinchip"><span class="coinIcon">$</span><b id="hudCoins">0</b></div>
+      <button class="iconbtn" id="btnPause" data-act="pause" aria-label="일시정지">II</button>
+    </div>
+  </div>
+
+  <div id="bossBar" class="bossbar hidden">
+    <div class="bname" id="bossName">보스</div>
+    <div class="btrack"><div class="bfill" id="bossFill"></div></div>
+  </div>
+
+  <div id="joy" class="hidden"><div class="joyRing"></div><div class="joyKnob"></div></div>
+
+  <div id="controls" class="hidden">
+    <button id="btnDodge" class="cbtn dodge"><span class="cbt">⚡</span><span class="cbl">회피</span><i class="cd" id="dodgeCd"></i></button>
+    <button id="btnPunch" class="cbtn punch"><span class="cbt">👊</span><span class="cbl">타격</span><i class="chargeRing" id="chargeRing"></i></button>
+  </div>
+  <div id="moveHint" class="moveHint hidden">왼쪽을 끌어 이동 · 오른쪽 버튼으로 싸운다</div>
+
+  <!-- screens -->
+  <section id="scrTitle" class="screen title">
+    <div class="ttBg"></div>
+    <div class="titleIn">
+      <div class="logoWrap">
+        <div class="logoSnap logoS">CRASH</div>
+        <div class="logoSnap logoR">RING</div>
+        <div class="logoSub">코믹 북 아레나 브롤러</div>
+      </div>
+      <div class="titleBtns">
+        <button class="btn big" id="btnContinue" data-act="continue">이어서 싸운다</button>
+        <button class="btn big primary" data-act="newrun">새 시합</button>
+        <div class="btnRow">
+          <button class="btn" data-act="daily">오늘의 시합</button>
+          <button class="btn" data-act="gym">체육관</button>
+          <button class="btn" data-act="codex">도감</button>
+        </div>
+      </div>
+      <div class="titleFoot">
+        <span id="titleCoins">$ 0</span>
+        <span id="titleAch">업적 0/20</span>
+        <button class="linkbtn" data-act="sound">소리 켜짐</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scrSelect" class="screen hidden">
+    <div class="sheetHead"><h2>파이터 선택</h2><button class="xbtn" data-act="title">✕</button></div>
+    <div class="charList" id="charList"></div>
+  </section>
+
+  <section id="scrMap" class="screen hidden">
+    <div class="sheetHead"><h2>아레나</h2><button class="xbtn" data-act="select">✕</button></div>
+    <div class="arenaList" id="arenaList"></div>
+  </section>
+
+  <section id="scrCards" class="screen cards hidden">
+    <div class="cardHead"><b>스킬 카드</b><span>하나를 골라 주먹에 새긴다</span></div>
+    <div class="cardList" id="cardList"></div>
+    <div class="cardFoot" id="cardFoot"></div>
+  </section>
+
+  <section id="scrPause" class="screen sheet hidden">
+    <div class="sheetHead"><h2>일시정지</h2></div>
+    <div class="pauseBody">
+      <div id="pauseInfo" class="pauseInfo"></div>
+      <button class="btn big primary" data-act="resume">계속</button>
+      <div class="btnRow">
+        <button class="btn" data-act="sound">소리 켜짐</button>
+        <button class="btn" data-act="shake">흔들림 켜짐</button>
+      </div>
+      <button class="btn warn" data-act="quit">시합 포기</button>
+    </div>
+  </section>
+
+  <section id="scrResult" class="screen sheet hidden">
+    <div class="resultCard">
+      <div class="resultHead" id="resultHead">WIN</div>
+      <div class="resultBody" id="resultBody"></div>
+      <div class="resultBtns" id="resultBtns"></div>
+    </div>
+  </section>
+
+  <section id="scrGym" class="screen sheet hidden">
+    <div class="sheetHead"><h2>체육관</h2><span class="coinchip small"><span class="coinIcon">$</span><b id="gymCoins">0</b></span><button class="xbtn" data-act="title">✕</button></div>
+    <p class="sheetNote">여기서 산 훈련은 판이 끝나도 남는다.</p>
+    <div class="gymList" id="gymList"></div>
+  </section>
+
+  <section id="scrCodex" class="screen sheet hidden">
+    <div class="sheetHead"><h2>도감</h2><button class="xbtn" data-act="title">✕</button></div>
+    <div class="tabs" id="codexTabs"></div>
+    <div class="codexGrid" id="codexGrid"></div>
+    <div class="achHead">업적 <span id="achCount">0/20</span></div>
+    <div class="achList" id="achList"></div>
+  </section>
+
+  <div id="toasts"></div>
+  <div id="flash" class="flash"></div>
+</div>
+<script src="src/data.js"></script>
+<script src="src/art.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/game.js"></script>
+<script src="src/render.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
